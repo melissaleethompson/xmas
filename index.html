@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Christmas Mad Libs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #f6f7f9;
@@ -15,82 +17,50 @@
     --accent-hover: #c22f2f;
     --green: #0f5d46;
     --green-soft: #e8f3ef;
+    --gold: #ffd166;
     --radius: 14px;
     --shadow: 0 1px 2px rgba(16,24,40,0.04), 0 4px 16px rgba(16,24,40,0.06);
+    --script: "Caveat", "Segoe Print", "Bradley Hand", cursive;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; min-width: 0; }
   body {
     margin: 0;
     font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     background: var(--bg);
     color: var(--text);
     -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
   }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 20px 16px 56px; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 20px 16px 40px; }
 
   /* ---------- header ---------- */
   .hero {
-    position: relative;
-    overflow: hidden;
-    border-radius: 22px;
+    position: relative; overflow: hidden; border-radius: 22px;
     background: linear-gradient(135deg, #0b3d2e 0%, #0f5d46 55%, #1b7a5c 100%);
-    color: #fff;
-    padding: 36px 32px 120px;
-    box-shadow: var(--shadow);
+    color: #fff; padding: 36px 32px 120px; box-shadow: var(--shadow);
   }
   .hero .pill {
     display: inline-flex; align-items: center; gap: 6px;
-    background: rgba(255,255,255,0.14);
-    border: 1px solid rgba(255,255,255,0.22);
-    backdrop-filter: blur(6px);
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
+    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);
+    padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
   }
-  .hero h1 {
-    margin: 14px 0 6px;
-    font-size: clamp(2.2rem, 6vw, 3.2rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.05;
-  }
-  .hero h1 span { color: #ffd166; }
+  .hero h1 { margin: 14px 0 6px; font-size: clamp(2.2rem, 6vw, 3.2rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
+  .hero h1 span { color: var(--gold); }
   .hero p { margin: 0; color: rgba(255,255,255,0.8); font-size: 1rem; max-width: 380px; }
   .hero-art { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: auto; display: block; }
   .snow { position: absolute; inset: 0; pointer-events: none; }
-  .flake {
-    position: absolute; top: -10px; width: 6px; height: 6px; border-radius: 50%;
-    background: rgba(255,255,255,0.85);
-    animation: fall linear infinite;
-  }
+  .flake { position: absolute; top: -10px; border-radius: 50%; background: rgba(255,255,255,0.85); animation: fall linear infinite; }
   @keyframes fall { to { transform: translateY(340px); opacity: 0.2; } }
-  @media (prefers-reduced-motion: reduce) { .flake { animation: none; display: none; } }
 
   /* ---------- cards ---------- */
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 24px;
-    margin-top: 20px;
-  }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; margin-top: 20px; }
   .step { font-size: 0.75rem; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 4px; }
   .card h2 { margin: 0 0 16px; font-size: 1.25rem; letter-spacing: -0.01em; }
 
-  /* story picker as selectable tiles */
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
   .tile {
-    text-align: left;
-    background: var(--surface);
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    padding: 14px;
-    cursor: pointer;
-    font: inherit;
-    color: inherit;
+    text-align: left; background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 14px; cursor: pointer; font: inherit; color: inherit;
     transition: border-color .15s, box-shadow .15s, transform .15s;
   }
   .tile:hover { border-color: #b9c2cc; transform: translateY(-1px); }
@@ -99,67 +69,134 @@
   .tile .t { display: block; font-weight: 700; margin-top: 6px; font-size: 0.95rem; }
   .tile .d { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
 
-  /* form */
-  .form-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .form-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
   .form-head h2 { margin: 0; }
   .ghost {
-    background: var(--green-soft); color: var(--green);
-    border: none; border-radius: 10px; padding: 9px 14px;
-    font: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer; white-space: nowrap;
+    background: var(--green-soft); color: var(--green); border: none; border-radius: 10px; padding: 10px 14px;
+    font: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer; white-space: nowrap; min-height: 44px;
   }
   .ghost:hover { background: #d6ebe3; }
   .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px 16px; }
   .field label { display: block; font-size: 0.85rem; font-weight: 600; margin: 10px 0 6px; color: #374151; }
   .input-wrap { position: relative; }
   .input-wrap input {
-    width: 100%;
-    font: inherit;
-    font-size: 1rem;
-    padding: 12px 48px 12px 14px;
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
-    background: #fbfbfc;
+    width: 100%; font: inherit; font-size: 1rem; padding: 12px 50px 12px 14px;
+    border: 1.5px solid var(--border); border-radius: 10px; background: #fbfbfc;
     transition: border-color .15s, box-shadow .15s, background .15s;
   }
   .input-wrap input:focus { outline: none; border-color: var(--green); background: #fff; box-shadow: 0 0 0 3px rgba(15,93,70,0.12); }
   .dice {
-    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-    width: 36px; height: 36px;
-    border: none; border-radius: 8px;
-    background: transparent; cursor: pointer; font-size: 1.1rem;
-    transition: background .15s, transform .25s;
+    position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+    width: 42px; height: 42px; border: none; border-radius: 8px;
+    background: transparent; cursor: pointer; font-size: 1.1rem; transition: background .15s, transform .25s;
   }
   .dice:hover { background: var(--green-soft); }
   .dice.spin { transform: translateY(-50%) rotate(360deg); }
 
   .primary {
-    width: 100%; margin-top: 24px;
-    background: var(--accent); color: #fff;
-    border: none; border-radius: 12px; padding: 14px;
-    font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer;
-    box-shadow: 0 4px 12px rgba(217,59,59,0.25);
-    transition: background .15s, transform .1s;
+    width: 100%; margin-top: 24px; background: var(--accent); color: #fff; border: none; border-radius: 12px; padding: 14px;
+    font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; box-shadow: 0 4px 12px rgba(217,59,59,0.25);
+    transition: background .15s, transform .1s; min-height: 48px;
   }
   .primary:hover { background: var(--accent-hover); }
   .primary:active { transform: scale(0.99); }
   .secondary-btn {
-    background: var(--surface); color: var(--text);
-    border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 16px;
-    font: inherit; font-weight: 600; cursor: pointer; flex: 1;
+    background: var(--surface); color: var(--text); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 16px;
+    font: inherit; font-weight: 600; cursor: pointer; flex: 1; min-height: 48px;
   }
   .secondary-btn:hover { background: #f3f4f6; }
+  .actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .actions .primary { margin-top: 0; flex: 2 1 220px; width: auto; }
 
-  /* story result */
-  #story { font-size: 1.12rem; line-height: 1.8; margin: 0; }
-  .filled {
-    background: #fff4d6; color: #8a4b00;
-    padding: 1px 6px; border-radius: 6px; font-weight: 700;
+  #story { font-size: 1.12rem; line-height: 1.8; margin: 0 0 22px; white-space: pre-line; }
+  .filled { background: #fff4d6; color: #8a4b00; padding: 1px 6px; border-radius: 6px; font-weight: 700; }
+  .hidden { display: none !important; }
+
+  /* ---------- share screen ---------- */
+  .share-head { text-align: center; margin: 26px 0 4px; }
+  .share-head h2 { font-size: clamp(1.6rem, 5vw, 2.2rem); margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+  .share-head p { color: var(--muted); margin: 6px 0 0; }
+  .postcard {
+    margin: 22px auto 0; padding: 10px; border-radius: 16px;
+    background: repeating-linear-gradient(135deg, #d93b3b 0 14px, #fff 14px 28px, #0f5d46 28px 42px, #fff 42px 56px);
+    box-shadow: 0 18px 40px rgba(16,24,40,0.18);
+    animation: pop .7s cubic-bezier(.2,1.4,.4,1) both;
+    transform: rotate(-1deg);
   }
-  .actions { display: flex; gap: 10px; margin-top: 22px; }
-  .hidden { display: none; }
+  @keyframes pop {
+    0% { transform: scale(.55) rotate(-10deg); opacity: 0; }
+    70% { transform: scale(1.03) rotate(1.5deg); opacity: 1; }
+    100% { transform: scale(1) rotate(-1deg); }
+  }
+  .pc-inner { position: relative; background: #fffaf0; border-radius: 9px; padding: 24px 22px 20px; }
+  .pc-top { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+  .pc-title { font-family: var(--script); font-size: clamp(1.9rem, 6vw, 2.5rem); line-height: 1; color: var(--accent); margin: 4px 0 0; }
+  .stamp {
+    flex: none; width: 66px; height: 78px; background: var(--green); border: 5px solid #fff;
+    outline: 2px dashed #cdbb9c; outline-offset: 0; transform: rotate(4deg); display: grid; place-items: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+  }
+  .postmark {
+    position: absolute; top: 12px; right: 56px; width: 84px; height: 84px; border-radius: 50%;
+    border: 3px double rgba(139,30,45,0.55); color: rgba(139,30,45,0.6);
+    display: grid; place-items: center; text-align: center; font-size: 0.68rem; font-weight: 800; letter-spacing: .08em;
+    transform: rotate(-16deg); pointer-events: none; line-height: 1.3;
+  }
+  #pc-story { font-size: 1.05rem; line-height: 1.75; margin: 18px 0 0; white-space: pre-line; position: relative; }
+  .pc-sign { font-family: var(--script); font-size: 1.4rem; color: var(--green); margin-top: 14px; text-align: right; }
+
+  .share-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin-top: 26px; }
+  .share-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    min-height: 92px; border-radius: 16px; border: none; cursor: pointer; text-decoration: none;
+    font: inherit; font-weight: 700; font-size: 1rem; color: #fff;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.18); transition: transform .12s, box-shadow .12s;
+  }
+  .share-btn .big { font-size: 1.9rem; line-height: 1; }
+  .share-btn:hover { transform: translateY(-2px) rotate(-1deg); }
+  .share-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.18); }
+  .share-btn.red { background: var(--accent); }
+  .share-btn.green { background: var(--green); }
+  .share-btn.gold { background: #e9a91a; color: #3a2600; }
+  .share-btn.plum { background: #5b3b8c; }
+  .share-next { margin-top: 18px; }
+
+  /* ---------- feedback + thanks ---------- */
+  .center { text-align: center; }
+  .thumbs { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin-top: 18px; }
+  .thumb {
+    border: 2px solid var(--border); background: var(--surface); border-radius: 18px; padding: 22px 10px;
+    cursor: pointer; font: inherit; color: inherit; transition: transform .15s, border-color .15s, background .15s;
+  }
+  .thumb:hover { transform: translateY(-3px) scale(1.02); border-color: var(--green); background: var(--green-soft); }
+  .thumb .big { display: block; font-size: 3rem; line-height: 1.1; }
+  .thumb .lbl { display: block; font-weight: 700; margin-top: 8px; }
+  .fine { color: var(--muted); font-size: 0.88rem; margin: 6px 0 0; }
+  .thanks h2 { font-size: clamp(1.8rem, 6vw, 2.4rem); margin: 6px 0 10px; }
+  .thanks p { font-size: 1.08rem; line-height: 1.7; max-width: 460px; margin: 0 auto; }
+  .signature { font-family: var(--script); font-size: 3rem; color: var(--accent); margin: 18px 0 4px; transform: rotate(-4deg); display: inline-block; }
+
+  /* ---------- confetti + toast + footer ---------- */
+  #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 140%);
+    background: #14171f; color: #fff; padding: 12px 18px; border-radius: 999px; font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25); transition: transform .35s cubic-bezier(.2,1.4,.4,1); z-index: 60;
+    max-width: calc(100vw - 32px); text-align: center;
+  }
+  .toast.show { transform: translate(-50%, 0); }
+  footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 28px; line-height: 1.5; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flake { display: none; }
+    .postcard { animation: none; }
+  }
 </style>
 </head>
 <body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <div class="wrap">
 
   <header class="hero">
@@ -167,7 +204,6 @@
     <span class="pill">🎄 Christmas Edition</span>
     <h1>Mad Libs<span>.</span></h1>
     <p>pick a story, fill in the blanks (or let the dice do it), and see what happens.</p>
-    <!-- original flat illustration: snowy hills, geometric trees, a gift and a star -->
     <svg class="hero-art" viewBox="0 0 720 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <path d="M0 80 Q180 30 360 70 T720 55 V130 H0Z" fill="#ffffff" opacity="0.12"/>
       <g>
@@ -176,11 +212,9 @@
         <rect x="515" y="85" width="10" height="12" fill="#5b3a1e"/>
         <polygon points="520,-6 523,1 530,1 524,5 527,12 520,8 513,12 516,5 510,1 517,1" fill="#ffd166"/>
         <circle cx="508" cy="70" r="4" fill="#d93b3b"/><circle cx="532" cy="62" r="4" fill="#ffd166"/><circle cx="522" cy="40" r="3.5" fill="#d93b3b"/>
-
         <polygon points="600,45 578,100 622,100" fill="#0a3326"/>
         <polygon points="600,32 584,75 616,75" fill="#0d4232"/>
         <circle cx="592" cy="88" r="3.5" fill="#ffd166"/><circle cx="608" cy="66" r="3.5" fill="#d93b3b"/>
-
         <polygon points="660,55 642,105 678,105" fill="#0a3326"/>
         <polygon points="660,44 647,82 673,82" fill="#0d4232"/>
       </g>
@@ -191,13 +225,13 @@
     </svg>
   </header>
 
+  <!-- step 1 + 2: pick and fill -->
   <section id="form-view">
     <div class="card">
       <p class="step">Step 1</p>
       <h2>Choose a story</h2>
       <div class="tiles" id="tiles"></div>
     </div>
-
     <div class="card">
       <div class="form-head">
         <div>
@@ -213,22 +247,109 @@
     </div>
   </section>
 
+  <!-- the finished story -->
   <section id="story-view" class="hidden">
     <div class="card">
       <p class="step">Your story</p>
       <h2 id="story-title"></h2>
       <p id="story"></p>
       <div class="actions">
+        <button class="primary" id="to-share">Share my story 🎁</button>
+      </div>
+      <div class="actions">
         <button class="secondary-btn" id="edit">← Edit words</button>
-        <button class="secondary-btn" id="again">Start over</button>
+        <button class="secondary-btn" id="done">I'm done</button>
       </div>
     </div>
   </section>
 
+  <!-- share screen -->
+  <section id="share-view" class="hidden">
+    <div class="share-head">
+      <h2 id="share-headline"></h2>
+      <p id="share-sub"></p>
+    </div>
+    <div class="postcard">
+      <div class="pc-inner">
+        <div class="pc-top">
+          <div class="pc-title" id="pc-title"></div>
+          <div class="stamp" aria-hidden="true">
+            <svg width="40" height="52" viewBox="0 0 40 52">
+              <polygon points="20,2 22.5,8 29,8 24,12 26,18 20,14 14,18 16,12 11,8 17.5,8" fill="#ffd166"/>
+              <polygon points="20,12 6,40 34,40" fill="#1b7a5c"/>
+              <polygon points="20,8 9,30 31,30" fill="#2a9670"/>
+              <rect x="17" y="40" width="6" height="7" fill="#7a4e2a"/>
+              <circle cx="14" cy="34" r="2" fill="#d93b3b"/><circle cx="25" cy="26" r="2" fill="#ffd166"/><circle cx="22" cy="35" r="2" fill="#d93b3b"/>
+            </svg>
+          </div>
+        </div>
+        <div class="postmark" aria-hidden="true">NORTH<br>POLE<br>✶ DEC 25 ✶</div>
+        <p id="pc-story"></p>
+        <div class="pc-sign">made with Christmas Mad Libs</div>
+      </div>
+    </div>
+    <div class="share-grid">
+      <button class="share-btn red" id="share-native"><span class="big">📲</span>Share it</button>
+      <button class="share-btn green" id="share-copy"><span class="big">📋</span>Copy it</button>
+      <a class="share-btn gold" id="share-sms" href="#"><span class="big">💬</span>Text it</a>
+      <a class="share-btn plum" id="share-email" href="#"><span class="big">✉️</span>Email it</a>
+    </div>
+    <div class="actions share-next">
+      <button class="secondary-btn" id="share-back">← Back to story</button>
+      <button class="secondary-btn" id="share-done">Next →</button>
+    </div>
+  </section>
+
+  <!-- feedback -->
+  <section id="feedback-view" class="hidden">
+    <div class="card center">
+      <p class="step">One last thing</p>
+      <h2>How'd we do?</h2>
+      <div class="thumbs">
+        <button class="thumb" data-score="1"><span class="big">👍</span><span class="lbl">Thumbs up</span></button>
+        <button class="thumb" data-score="2"><span class="big">👍👍</span><span class="lbl">Two thumbs up</span></button>
+      </div>
+      <p class="fine">we only accept positive feedback. it's Christmas.</p>
+    </div>
+  </section>
+
+  <!-- thanks -->
+  <section id="thanks-view" class="hidden">
+    <div class="card center thanks">
+      <div style="font-size:3rem">🎄</div>
+      <h2 id="thanks-title">Thank you!</h2>
+      <p>thanks for playing, and for spreading a little holiday nonsense. may your eggnog be strong and your relatives be brief. merry Christmas!</p>
+      <div class="signature">Mel</div>
+      <button class="primary" id="play-again">Play another story</button>
+    </div>
+  </section>
+
+  <footer id="privacy" class="hidden">this site keeps anonymous visit stats: rough location and device type. no names, no personal info.</footer>
 </div>
 
 <script>
-  // falling snow in the header
+{
+  // ============ visit tracking ============
+  // paste your Cloudflare Worker address here once it's set up (see tracker/README.md),
+  // for example "https://xmas-tracker.yourname.workers.dev". leave it empty to turn tracking off.
+  const TRACK_URL = "";
+
+  let vid = "";
+  try {
+    vid = localStorage.getItem("ml-vid") || "";
+    if (!vid) { vid = Math.random().toString(36).slice(2, 12); localStorage.setItem("ml-vid", vid); }
+  } catch (e) { vid = "anon"; }
+
+  function track(type, extra) {
+    if (!TRACK_URL) return;
+    try {
+      const body = JSON.stringify(Object.assign({ type, vid, ref: document.referrer || "" }, extra || {}));
+      navigator.sendBeacon(TRACK_URL.replace(/\/$/, "") + "/track", body);
+    } catch (e) { /* tracking should never break the game */ }
+  }
+  if (TRACK_URL) document.getElementById("privacy").classList.remove("hidden");
+
+  // ============ falling snow ============
   const snow = document.getElementById("snow");
   for (let i = 0; i < 28; i++) {
     const f = document.createElement("span");
@@ -239,45 +360,44 @@
     snow.appendChild(f);
   }
 
-  // word bank for the dice buttons, about 15 choices per field.
+  // ============ word bank: about 15 choices per field ============
   // keys must match the placeholder names in the stories (a trailing number is ignored,
   // so {adjective2} uses the "adjective" list).
   const wordBank = {
-    "adjective": ["sparkly", "grumpy", "suspicious", "fluffy", "enormous", "sticky", "majestic", "soggy", "ridiculous", "festive", "lumpy", "dramatic", "glittery", "chaotic", "smug"],
-    "vegetable": ["zucchini", "cabbage", "turnip", "potato", "eggplant", "head of lettuce", "butternut squash", "rutabaga", "sweet potato", "cauliflower", "beet", "parsnip", "pumpkin", "radish", "Brussels sprout"],
-    "sport": ["pickleball", "lacrosse", "curling", "bowling", "water polo", "dodgeball", "hockey", "competitive yo-yo", "fencing", "ultimate frisbee", "gymnastics", "chess boxing", "rugby", "cornhole", "synchronized swimming"],
+    "adjective": ["sparkly", "grumpy", "suspicious", "fluffy", "enormous", "sticky", "majestic", "soggy", "ridiculous", "festive", "lumpy", "dramatic", "unhinged", "chaotic", "smug"],
     "big number": ["1,000", "86,400", "a million", "9,999", "52,000", "a gazillion", "777", "2,024", "40,000", "a bajillion", "1,225", "365,000", "12 million", "8,675,309", "3,000"],
-    "small number": ["two", "three", "zero", "one and a half", "four", "seven", "five", "six", "one", "two and a quarter", "eight", "nine", "half of one", "three-ish", "exactly four"],
-    "kitchen appliance": ["blender", "air fryer", "waffle iron", "toaster oven", "crockpot", "microwave", "stand mixer", "rice cooker", "espresso machine", "can opener", "panini press", "food processor", "Instant Pot", "salad spinner", "electric kettle"],
-    "type of building": ["Waffle House", "bowling alley", "Costco", "laundromat", "parking garage", "Motel 6", "Walmart", "car wash", "DMV", "skating rink", "Olive Garden", "gas station", "Home Depot", "dentist's office", "public library"],
+    "small number": ["two", "three", "four", "five", "six", "seven", "eight", "nine", "eleven", "twelve", "zero", "a dozen", "one and a half", "3.5", "exactly four"],
+    "length of time": ["three hours", "forty days and forty nights", "a fortnight", "eleven minutes", "all of Advent", "the entire sermon", "twelve days", "one awkward minute", "until the cows came home", "half a century", "two Super Bowls", "ninety seconds", "the whole offering", "six business days", "a full fiscal quarter"],
+    "verb ending in -ing": ["tap dancing", "yodeling", "grilling", "karaoke-ing", "breakdancing", "juggling", "line dancing", "beatboxing", "leaf blowing", "hot yoga", "playing bagpipes", "jazzercising", "practicing drums", "caroling", "hula hooping"],
+    "color": ["neon green", "lavender", "hot pink", "mustard yellow", "plaid", "glitter gold", "candy-cane striped", "teal", "burnt orange", "tie-dye", "camouflage", "silver sequin", "maroon", "baby blue", "leopard print"],
+    "plural noun": ["socks", "marshmallows", "kazoos", "meatballs", "traffic cones", "hamsters", "tubas", "rubber ducks", "candy canes", "fidget spinners", "garden gnomes", "ugly sweaters", "pinecones", "accordions", "fruitcakes"],
     "silly name": ["Barnaby Wigglesworth", "Gertrude McFluff", "Sir Pickles", "Dwayne Noodle", "Mildred Buttons", "Reginald Sprinkles", "Dolores Puddingcup", "Chad Thunderbiscuit", "Agnes Jinglebottom", "Kevin Tinsel", "Prudence Snickerdoodle", "Bartholomew Gravy", "Fanny Fruitcake", "Earl Mistletoe", "Winifred Wobble"],
-    "past tense verb": ["sneezed", "fainted", "moonwalked", "yodeled", "exploded", "tap danced", "burped", "cartwheeled", "flossed", "wept", "levitated", "breakdanced", "hiccupped", "proposed", "napped"],
+    "past tense verb": ["sneezed", "fainted", "moonwalked", "yodeled", "burped", "tap danced", "cartwheeled", "hiccupped", "napped", "flossed", "breakdanced", "wept", "spat", "belly flopped", "twerked"],
     "exotic animal": ["platypus", "narwhal", "capybara", "axolotl", "pangolin", "okapi", "lemur", "komodo dragon", "llama", "sloth", "flamingo", "wombat", "kangaroo", "meerkat", "giraffe"],
     "beverage": ["Mountain Dew", "kombucha", "chocolate milk", "Gatorade", "oat milk", "Red Bull", "pumpkin spice latte", "Diet Coke", "Capri Sun", "hot cocoa", "pickle juice", "LaCroix", "apple cider", "Yoo-hoo", "boxed wine"],
-    "plural noun": ["socks", "marshmallows", "kazoos", "meatballs", "traffic cones", "hamsters", "tubas", "rubber ducks", "candy canes", "fidget spinners", "garden gnomes", "ugly sweaters", "pinecones", "accordions", "fruitcakes"],
-    "verb ending in -ing": ["tap dancing", "yodeling", "grilling", "karaoke-ing", "breakdancing", "juggling", "line dancing", "beatboxing", "leaf blowing", "doing yoga", "playing bagpipes", "jazzercising", "practicing drums", "caroling", "hula hooping"],
-    "color": ["neon green", "lavender", "hot pink", "mustard yellow", "plaid", "glitter gold", "candy-cane striped", "teal", "burnt orange", "tie-dye", "camouflage", "silver sequin", "maroon", "baby blue", "leopard print"],
-    "city": ["Boise", "Pittsburgh", "Tulsa", "Duluth", "Paris", "Albuquerque", "Kalamazoo", "Bethlehem, PA", "Walla Walla", "Truth or Consequences", "Boring, Oregon", "Santa Claus, Indiana", "Toad Suck, Arkansas", "Nome", "Fargo"],
-    "last name": ["Henderson", "Pumpernickel", "Johansson", "Higgins", "Fluffington", "Okafor", "Butterworth", "Schmidt", "Ramirez", "Puddleby", "McGillicuddy", "Nguyen", "Pennywhistle", "Kowalski", "Featherstone"],
-    "casserole ingredient": ["tater tots", "cream of mushroom soup", "crushed Doritos", "canned tuna", "Velveeta", "corn flakes", "French's fried onions", "Spam", "mini marshmallows", "canned yams", "Ritz crackers", "Cheez Whiz", "hot dog slices", "lime Jell-O", "mayonnaise"],
-    "christmas song": ["Jingle Bells", "Silent Night", "Deck the Halls", "Joy to the World", "O Holy Night", "Hark! The Herald Angels Sing", "O Come, All Ye Faithful", "We Wish You a Merry Christmas", "The First Noel", "Away in a Manger", "O Little Town of Bethlehem", "Good King Wenceslas", "God Rest Ye Merry, Gentlemen", "Angels We Have Heard on High", "It Came Upon the Midnight Clear"],
-    "length of time": ["three hours", "forty days and forty nights", "a fortnight", "eleven minutes", "all of Advent", "the entire sermon", "twelve days", "one awkward minute", "until the cows came home", "half a century", "two Super Bowls", "ninety seconds", "the whole offering", "six business days", "a full fiscal quarter"],
-    "body part": ["elbow", "left nostril", "kneecap", "eyebrow", "pinky toe", "belly button", "earlobe", "funny bone", "big toe", "chin", "shin", "armpit", "tailbone", "thumb", "uvula"]
+    "type of building": ["Waffle House", "bowling alley", "Costco", "laundromat", "parking garage", "Motel 6", "Walmart", "car wash", "DMV", "skating rink", "Olive Garden", "gas station", "Home Depot", "dentist's office", "public library"],
+    "plural animal": ["camels", "llamas", "ostriches", "goats", "emus", "rented donkeys", "very tired camels", "alpacas", "giraffes", "kangaroos", "Clydesdales", "zebras", "penguins", "sloths", "roller-skating pigs"],
+    "app": ["Apple Maps", "MapQuest", "Google Maps", "Waze", "Uber", "Tinder", "Venmo", "Duolingo", "TikTok", "Zillow", "DoorDash", "Craigslist", "Facebook Marketplace", "Candy Crush", "Instagram"],
+    "smell": ["wet dog", "feet", "old cheese", "a gym locker", "burnt popcorn", "a petting zoo", "body spray", "boiled cabbage", "low tide", "a candle store explosion", "my uncle's truck", "regret", "a middle school bus", "expired eggnog", "goat"],
+    "household object": ["lampshade", "toilet plunger", "rubber duck", "beanbag chair", "ironing board", "Roomba", "laundry basket", "doorknob", "toaster", "lava lamp", "garden hose", "salad spinner", "shower curtain", "ottoman", "broken treadmill"],
+    "food": ["Lunchables", "a fruitcake", "gas station sushi", "a single Pringle", "cold pizza", "a Costco sheet cake", "deviled eggs", "beef jerky", "a funnel cake", "Cheetos", "a family-size lasagna", "a bucket of fried chicken", "a turkey leg", "a Jell-O mold", "fish sticks"],
+    "time of night": ["2 a.m.", "3:47 a.m.", "midnight", "4 a.m.", "1:15 a.m.", "the crack of dawn", "11:59 p.m.", "way past bedtime", "2:30 a.m.", "3 a.m.", "quarter to four", "the witching hour", "12:01 a.m.", "5 a.m.", "an ungodly hour"],
+    "percentage": ["3", "7", "10", "12", "15", "0", "1", "2", "5", "25", "4", "8", "11", "0.5", "99"],
+    "store": ["Costco", "Walmart", "Target", "Hobby Lobby", "Home Depot", "Dollar Tree", "Michaels", "CVS", "Kohl's", "IKEA", "Trader Joe's", "Big Lots", "Old Navy", "Spirit Halloween", "Bass Pro Shops"],
+    "room in a house": ["kitchen", "bathroom", "garage", "laundry room", "closet", "pantry", "basement", "attic", "guest room", "living room", "hallway", "mudroom", "home office", "half bath", "walk-in closet"],
+    "dance move": ["Macarena", "worm", "moonwalk", "floss", "Cha-Cha Slide", "robot", "sprinkler", "Electric Slide", "running man", "YMCA", "cabbage patch", "dougie", "chicken dance", "splits", "twist"],
+    "farm animal": ["donkey", "goat", "pig", "cow", "sheep", "llama", "chicken", "turkey", "mule", "horse", "ox", "alpaca", "duck", "pony", "very old camel"],
+    "celebrity": ["Dolly Parton", "Keanu Reeves", "Oprah", "Danny DeVito", "Martha Stewart", "Snoop Dogg", "Judge Judy", "Gordon Ramsay", "Steve Harvey", "Jeff Goldblum", "Jennifer Coolidge", "Bill Nye", "Paul Rudd", "Guy Fieri", "Taylor Swift"],
+    "year": ["1987", "2003", "1999", "1066", "2012", "1492", "1776", "1971", "last Tuesday", "2008", "1215", "1995", "2019", "1983", "the Bronze Age"],
+    "toy": ["Furby", "yo-yo", "Tamagotchi", "Rubik's Cube", "Slinky", "Easy-Bake Oven", "LEGO set", "Barbie", "fidget spinner", "Etch A Sketch", "Nerf gun", "Lite-Brite", "Hot Wheels car", "Beanie Baby", "Tickle Me Elmo"],
+    "occupation": ["carpenter", "accountant", "dentist", "lifeguard", "plumber", "magician", "DJ", "mall cop", "barista", "podcaster", "crossing guard", "wedding planner", "real estate agent", "mime", "substitute teacher"],
+    "fast food item": ["chicken nugget", "Big Mac", "curly fry", "burrito", "corn dog", "taco sauce", "Frosty", "onion ring", "Whopper", "McRib", "cheese fry", "Chalupa", "milkshake", "hash brown", "Crunchwrap"]
   };
 
+  // ============ stories ============
   // each story uses {placeholders}. the text inside the braces becomes the prompt.
+  // "\n" starts a new line.
   const stories = [
-    {
-      emoji: "🐑",
-      title: "The Nativity Play Gets Recast",
-      blurb: "a church pageant goes off-script",
-      text: "This year our church's nativity play took a {adjective} turn. Baby Jesus was played by a {vegetable}, " +
-            "because the Hendersons' baby had a {sport} tournament. Santa Claus showed up uninvited, insisting he'd " +
-            "\"been in the Christmas business for {big number} years\" and deserved a speaking part. " +
-            "The third Wise Man brought gold, frankincense and a {kitchen appliance}, explaining, \"Honestly, nobody knows what myrrh is.\" " +
-            "When the innkeeper said there was no room, Rudolph offered to fly the Holy Family to a nearby {type of building}. " +
-            "Pastor {silly name} called it \"the most theologically {adjective2} pageant since the year the donkey {past tense verb} on stage.\""
-    },
     {
       emoji: "🎅",
       title: "A Letter from Santa to Jesus",
@@ -288,126 +408,297 @@
             "The elves voted to give you {big number} {plural noun} as an apology. Also, Mrs. Claus wants to know if " +
             "\"love thy neighbor\" applies to the {adjective} family who keeps {verb ending in -ing} on our roof at 3 a.m. " +
             "See you at the Christmas Eve service. I'll be the guy in the {color} suit in the back row, " +
-            "with everyone who only shows up on Christmas and Easter. Jolly regards, Santa"
+            "with everyone who only shows up on Christmas and Easter.\nJolly regards, Santa"
     },
     {
-      emoji: "🥘",
-      title: "The Church Christmas Potluck",
-      blurb: "casseroles, eggnog and a minor miracle",
-      text: "Every year, First Church of {city} hosts a Christmas potluck, and every year Frosty the Snowman sits too close to the crockpots. " +
-            "This year Pastor {silly name} preached about the loaves and fishes, then quietly panicked when only {small number} casseroles showed up. " +
-            "Mrs. {last name} brought her famous {adjective} casserole made with {casserole ingredient} and a suspicious amount of {plural noun}. " +
-            "The Grinch tried to steal the dessert table, but his heart grew {big number} sizes when the choir sang \"{christmas song}\" at him. " +
-            "Then the deacons argued for {length of time} about whether the eggnog was strong enough to count as a sin. " +
-            "Everyone agreed the real Christmas miracle was that nobody's {body part} needed medical attention."
+      emoji: "⭐",
+      title: "The Wise Men's One-Star Review",
+      blurb: "they followed a star. it did not go well",
+      text: "★☆☆☆☆ One star.\nMy two colleagues and I traveled {big number} miles on {plural animal}, following a star that gave worse directions than {app}. " +
+            "The listing said \"cozy rustic stable.\" It smelled like {smell}, the only seating was a {household object}, and there was no Wi-Fi. " +
+            "The baby was {adjective}, I'll give them that. We brought gold, frankincense and myrrh. " +
+            "The shepherds showed up with {food} and somehow got more credit. " +
+            "Then a choir of angels started singing at {time of night} with zero regard for the other guests. " +
+            "Management offered a {percentage}% discount and a coupon for {store}. " +
+            "Would not recommend, although the whole \"salvation of mankind\" thing was a nice touch.\n" +
+            "— Balthazar, Elite Reviewer since 3 B.C."
+    },
+    {
+      emoji: "💬",
+      title: "Mary's Group Chat",
+      blurb: "the annunciation, but make it texts",
+      text: "Mary: ok don't freak out but an angel named Gabriel just showed up in my {room in a house} 😳\n" +
+            "Elizabeth: omg was he cute\n" +
+            "Mary: he was {adjective} and kind of glowing?? he says I'm having a baby and it's God's\n" +
+            "Joseph: I'm sorry, it's WHOSE\n" +
+            "Mary: Joseph please be {adjective2} about this\n" +
+            "Joseph: I'm a {occupation}, Mary. I was not trained for this\n" +
+            "Elizabeth: my baby just did the {dance move} in my womb lol\n" +
+            "Mary: also we have to ride to Bethlehem on a {farm animal} for the census??\n" +
+            "Joseph: the Romans could've just done it on {app}\n" +
+            "Mary: no room anywhere. we're sleeping in a {type of building}\n" +
+            "Elizabeth: at least it's not with your in-laws 💀\n" +
+            "Joseph: update: three guys from the East just showed up with gifts and a {exotic animal}. is this normal??\n" +
+            "Mary: nothing about this year is normal. pray for me. or don't, I have a direct line now 🙏"
+    },
+    {
+      emoji: "🔨",
+      title: "The Elves' Union Grievance",
+      blurb: "let my elves go",
+      text: "FORMAL GRIEVANCE from North Pole Elves Local {big number}\nTo: Santa Claus, CEO\n" +
+            "We are tired of working {length of time} straight while you take all the credit and all the cookies. " +
+            "Our demands: (1) dental coverage, because we eat {big number2} candy canes a day; " +
+            "(2) an end to mandatory {verb ending in -ing} on the factory floor; " +
+            "(3) new uniforms, since the current ones are basically {color} pajamas with bells. " +
+            "We remind management that even Pharaoh eventually let the Israelites go, and he needed {plural noun} falling from the sky to get the message. " +
+            "If our demands are not met, we will unleash an eleventh plague: every toy replaced with a {household object}. " +
+            "Krampus has agreed to be our lawyer, and he is {adjective} about it. Let my elves go.\n" +
+            "In solidarity, {silly name}, Shop Steward"
+    },
+    {
+      emoji: "🎤",
+      title: "Santa vs. God: The Debate",
+      blurb: "who really keeps the list?",
+      text: "Tonight's debate, moderated by {celebrity}, got heated fast. Santa opened strong: \"I visit {big number} homes in one night. " +
+            "Some of you are still waiting on prayers from {year}.\" God fired back: \"I made the universe in six days. " +
+            "You need {small number} months and a workforce of elves to make one {toy}.\" " +
+            "Santa argued his naughty list is more {adjective} than Judgment Day, since \"the worst I'll do is put {plural noun} in your stocking.\" " +
+            "God noted He was omniscient long before Santa had a beard stained with {fast food item} grease. " +
+            "Things got awkward when Saint Nicholas walked in and reminded everyone he once {past tense verb} on a heretic at the Council of Nicaea. " +
+            "In the end they agreed to split the season: God keeps the meaning, Santa keeps the merch, and {store} keeps putting up decorations in July."
     }
   ];
 
-  let current = 0;
-  const tiles = document.getElementById("tiles");
-  const fields = document.getElementById("fields");
-  const form = document.getElementById("word-form");
-  const formView = document.getElementById("form-view");
-  const storyView = document.getElementById("story-view");
-
-  // find all {placeholders} in a story, in order, without duplicates
-  function getBlanks(text) {
-    return [...new Set([...text.matchAll(/\{([^}]+)\}/g)].map(m => m[1]))];
+  // ============ helpers ============
+  const $ = id => document.getElementById(id);
+  const views = ["form-view", "story-view", "share-view", "feedback-view", "thanks-view"];
+  function show(id) {
+    views.forEach(v => $(v).classList.toggle("hidden", v !== id));
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
+  const getBlanks = text => [...new Set([...text.matchAll(/\{([^}]+)\}/g)].map(m => m[1]))];
   const baseKey = key => key.replace(/\d+$/, "");
-
-  // pick a random word, avoiding the one already in the box so every click changes it
+  const pick = list => list[Math.floor(Math.random() * list.length)];
   function randomWord(key, avoid) {
     const list = wordBank[baseKey(key)] || ["banana"];
     let word;
-    do { word = list[Math.floor(Math.random() * list.length)]; } while (list.length > 1 && word === avoid);
+    do { word = pick(list); } while (list.length > 1 && word === avoid);
     return word;
   }
+  const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const siteUrl = () => location.origin + location.pathname;
 
-  function escapeHtml(s) {
-    return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  }
+  let current = 0;
+  let words = {};
+
+  const storyHtml = () => escapeHtml(stories[current].text)
+    .replace(/\{([^}]+)\}/g, (_, k) => `<span class="filled">${escapeHtml(words[k] || "")}</span>`);
+  const storyPlain = () => stories[current].text.replace(/\{([^}]+)\}/g, (_, k) => words[k] || "");
+  const shareText = () => `${stories[current].title}\n\n${storyPlain()}\n\nmake your own: ${siteUrl()}`;
+
+  // ============ step 1 + 2 ============
+  const tiles = $("tiles"), fields = $("fields"), form = $("word-form");
 
   function renderTiles() {
-    tiles.innerHTML = "";
-    stories.forEach((s, i) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "tile";
-      b.setAttribute("aria-pressed", i === current);
-      b.innerHTML = `<span class="emoji">${s.emoji}</span><span class="t">${s.title}</span><span class="d">${s.blurb}</span>`;
-      b.addEventListener("click", () => { current = i; renderTiles(); buildFields(); });
-      tiles.appendChild(b);
-    });
+    tiles.innerHTML = stories.map((s, i) =>
+      `<button type="button" class="tile" data-i="${i}" aria-pressed="${i === current}">` +
+      `<span class="emoji">${s.emoji}</span><span class="t">${escapeHtml(s.title)}</span><span class="d">${escapeHtml(s.blurb)}</span></button>`
+    ).join("");
   }
+  tiles.addEventListener("click", e => {
+    const t = e.target.closest(".tile");
+    if (!t) return;
+    current = +t.dataset.i;
+    renderTiles();
+    buildFields();
+  });
 
   function buildFields() {
     fields.innerHTML = "";
     getBlanks(stories[current].text).forEach(key => {
       const field = document.createElement("div");
       field.className = "field";
-
       const label = document.createElement("label");
       label.textContent = baseKey(key);
-      label.htmlFor = "w-" + key;
-
+      label.htmlFor = "w-" + key.replace(/\W/g, "_");
       const wrap = document.createElement("div");
       wrap.className = "input-wrap";
-
       const input = document.createElement("input");
-      input.id = "w-" + key;
+      input.id = label.htmlFor;
       input.name = key;
       input.required = true;
       input.autocomplete = "off";
       input.placeholder = "e.g. " + randomWord(key);
-
       const dice = document.createElement("button");
       dice.type = "button";
       dice.className = "dice";
       dice.textContent = "🎲";
-      dice.title = "random " + baseKey(key);
-      dice.setAttribute("aria-label", "random " + baseKey(key));
-      dice.addEventListener("click", () => {
-        input.value = randomWord(key, input.value);
-        dice.classList.toggle("spin");
-      });
-
+      dice.title = dice.ariaLabel = "random " + baseKey(key);
+      dice.addEventListener("click", () => { input.value = randomWord(key, input.value); dice.classList.toggle("spin"); });
       wrap.append(input, dice);
       field.append(label, wrap);
       fields.appendChild(field);
     });
   }
 
-  document.getElementById("fill-all").addEventListener("click", () => {
+  $("fill-all").addEventListener("click", () => {
     fields.querySelectorAll("input").forEach(input => { input.value = randomWord(input.name, input.value); });
   });
 
   form.addEventListener("submit", e => {
     e.preventDefault();
-    const story = stories[current];
-    const words = Object.fromEntries(new FormData(form));
-    document.getElementById("story-title").textContent = story.emoji + " " + story.title;
-    document.getElementById("story").innerHTML = escapeHtml(story.text).replace(/\{([^}]+)\}/g,
-      (_, key) => `<span class="filled">${escapeHtml(words[key] || "")}</span>`);
-    formView.classList.add("hidden");
-    storyView.classList.remove("hidden");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    words = Object.fromEntries(new FormData(form));
+    $("story-title").textContent = stories[current].emoji + " " + stories[current].title;
+    $("story").innerHTML = storyHtml();
+    track("story", { story: stories[current].title });
+    show("story-view");
   });
 
-  // go back with the same words still filled in
-  document.getElementById("edit").addEventListener("click", () => {
-    storyView.classList.add("hidden");
-    formView.classList.remove("hidden");
+  $("edit").addEventListener("click", () => show("form-view"));
+  $("done").addEventListener("click", () => show("feedback-view"));
+
+  // ============ share screen ============
+  const headlines = [
+    "Hot off the North Pole press! 🗞️",
+    "Your masterpiece is ready to cause chaos",
+    "This one's going straight to the family group chat",
+    "Certified 100% elf-approved",
+    "Santa read this and laughed so hard he dropped a cookie"
+  ];
+  const subs = [
+    "send it to someone who needs a laugh (or a mild scandal).",
+    "the more aunts who see this, the better.",
+    "share responsibly. or don't. it's Christmas."
+  ];
+
+  $("to-share").addEventListener("click", () => {
+    $("share-headline").textContent = pick(headlines);
+    $("share-sub").textContent = pick(subs);
+    $("pc-title").textContent = stories[current].title;
+    $("pc-story").innerHTML = storyHtml();
+    const text = shareText();
+    $("share-sms").href = "sms:?&body=" + encodeURIComponent(text);
+    $("share-email").href = "mailto:?subject=" + encodeURIComponent("I made you a Christmas story 🎄") + "&body=" + encodeURIComponent(text);
+    // restart the postcard pop-in animation
+    const pc = document.querySelector(".postcard");
+    pc.style.animation = "none"; void pc.offsetWidth; pc.style.animation = "";
+    show("share-view");
+    setTimeout(() => confetti(220), 250);
   });
 
-  document.getElementById("again").addEventListener("click", () => {
-    storyView.classList.add("hidden");
-    formView.classList.remove("hidden");
+  const cheers = {
+    native: ["Shared! Santa has been notified. 🎅", "Sent! An elf just fist-bumped you.", "Off it goes, like a reindeer with a deadline."],
+    copy: ["Copied! Paste responsibly. 📋", "Copied! It's on your clipboard like tinsel on a cat.", "Copied! Go forth and spread chaos."],
+    sms: ["Opening your texts… 💬", "Text incoming. Aunt Linda is not ready."],
+    email: ["Opening your email… ✉️", "Composing a very official holiday memo…"]
+  };
+  function celebrate(kind) {
+    confetti(140);
+    toast(pick(cheers[kind]));
+    track("share", { story: stories[current].title, detail: kind });
+  }
+
+  async function copyStory() {
+    try {
+      await navigator.clipboard.writeText(shareText());
+      celebrate("copy");
+    } catch (e) {
+      toast("couldn't copy automatically. select the story and copy it yourself.");
+    }
+  }
+  $("share-copy").addEventListener("click", copyStory);
+  $("share-native").addEventListener("click", async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: stories[current].title, text: shareText() });
+        celebrate("native");
+      } catch (e) {
+        if (e.name !== "AbortError") copyStory();
+      }
+    } else {
+      copyStory();
+    }
+  });
+  $("share-sms").addEventListener("click", () => celebrate("sms"));
+  $("share-email").addEventListener("click", () => celebrate("email"));
+  $("share-back").addEventListener("click", () => show("story-view"));
+  $("share-done").addEventListener("click", () => show("feedback-view"));
+
+  // ============ feedback + thanks ============
+  document.querySelectorAll(".thumb").forEach(btn => btn.addEventListener("click", () => {
+    const score = btn.dataset.score;
+    track("feedback", { story: stories[current].title, detail: score });
+    $("thanks-title").textContent = score === "2" ? "Two thumbs?! You're too kind!" : "Thank you!";
+    show("thanks-view");
+    setTimeout(() => confetti(score === "2" ? 300 : 160), 250);
+  }));
+
+  $("play-again").addEventListener("click", () => {
     buildFields();
+    show("form-view");
   });
 
+  // ============ toast ============
+  let toastTimer;
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  // ============ confetti ============
+  const canvas = $("confetti");
+  const ctx = canvas.getContext("2d");
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const colors = ["#d93b3b", "#ffd166", "#0f5d46", "#2a9670", "#ffffff", "#5b3b8c"];
+  let parts = [], running = false;
+
+  function confetti(n) {
+    if (reduceMotion) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = innerWidth * dpr;
+    canvas.height = innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (let i = 0; i < n; i++) {
+      parts.push({
+        x: innerWidth / 2 + (Math.random() - 0.5) * 120,
+        y: innerHeight * 0.4,
+        vx: (Math.random() - 0.5) * 16,
+        vy: -Math.random() * 15 - 5,
+        r: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.3,
+        w: 6 + Math.random() * 6,
+        h: 8 + Math.random() * 8,
+        c: pick(colors),
+        round: Math.random() < 0.3
+      });
+    }
+    if (!running) { running = true; requestAnimationFrame(tick); }
+  }
+  function tick() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    parts.forEach(p => {
+      p.vy += 0.38; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.r);
+      ctx.fillStyle = p.c;
+      if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2); ctx.fill(); }
+      else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r)));
+      ctx.restore();
+    });
+    parts = parts.filter(p => p.y < innerHeight + 40);
+    if (parts.length) requestAnimationFrame(tick);
+    else { running = false; ctx.clearRect(0, 0, innerWidth, innerHeight); }
+  }
+
+  // ============ start ============
   renderTiles();
   buildFields();
+  track("visit");
+}
 </script>
 </body>
 </html>
