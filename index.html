@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Mad Libs</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --text: #14171f;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --accent: #d93b3b;
+    --accent-hover: #c22f2f;
+    --green: #0f5d46;
+    --green-soft: #e8f3ef;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(16,24,40,0.04), 0 4px 16px rgba(16,24,40,0.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 20px 16px 56px; }
+
+  /* ---------- header ---------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #0b3d2e 0%, #0f5d46 55%, #1b7a5c 100%);
+    color: #fff;
+    padding: 36px 32px 120px;
+    box-shadow: var(--shadow);
+  }
+  .hero .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.22);
+    backdrop-filter: blur(6px);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .hero h1 {
+    margin: 14px 0 6px;
+    font-size: clamp(2.2rem, 6vw, 3.2rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  .hero h1 span { color: #ffd166; }
+  .hero p { margin: 0; color: rgba(255,255,255,0.8); font-size: 1rem; max-width: 380px; }
+  .hero-art { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: auto; display: block; }
+  .snow { position: absolute; inset: 0; pointer-events: none; }
+  .flake {
+    position: absolute; top: -10px; width: 6px; height: 6px; border-radius: 50%;
+    background: rgba(255,255,255,0.85);
+    animation: fall linear infinite;
+  }
+  @keyframes fall { to { transform: translateY(340px); opacity: 0.2; } }
+  @media (prefers-reduced-motion: reduce) { .flake { animation: none; display: none; } }
+
+  /* ---------- cards ---------- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    margin-top: 20px;
+  }
+  .step { font-size: 0.75rem; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 4px; }
+  .card h2 { margin: 0 0 16px; font-size: 1.25rem; letter-spacing: -0.01em; }
+
+  /* story picker as selectable tiles */
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .tile {
+    text-align: left;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    transition: border-color .15s, box-shadow .15s, transform .15s;
+  }
+  .tile:hover { border-color: #b9c2cc; transform: translateY(-1px); }
+  .tile[aria-pressed="true"] { border-color: var(--green); background: var(--green-soft); box-shadow: 0 0 0 3px rgba(15,93,70,0.12); }
+  .tile .emoji { font-size: 1.5rem; }
+  .tile .t { display: block; font-weight: 700; margin-top: 6px; font-size: 0.95rem; }
+  .tile .d { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+
+  /* form */
+  .form-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .form-head h2 { margin: 0; }
+  .ghost {
+    background: var(--green-soft); color: var(--green);
+    border: none; border-radius: 10px; padding: 9px 14px;
+    font: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer; white-space: nowrap;
+  }
+  .ghost:hover { background: #d6ebe3; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px 16px; }
+  .field label { display: block; font-size: 0.85rem; font-weight: 600; margin: 10px 0 6px; color: #374151; }
+  .input-wrap { position: relative; }
+  .input-wrap input {
+    width: 100%;
+    font: inherit;
+    font-size: 1rem;
+    padding: 12px 48px 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: #fbfbfc;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+  }
+  .input-wrap input:focus { outline: none; border-color: var(--green); background: #fff; box-shadow: 0 0 0 3px rgba(15,93,70,0.12); }
+  .dice {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    width: 36px; height: 36px;
+    border: none; border-radius: 8px;
+    background: transparent; cursor: pointer; font-size: 1.1rem;
+    transition: background .15s, transform .25s;
+  }
+  .dice:hover { background: var(--green-soft); }
+  .dice.spin { transform: translateY(-50%) rotate(360deg); }
+
+  .primary {
+    width: 100%; margin-top: 24px;
+    background: var(--accent); color: #fff;
+    border: none; border-radius: 12px; padding: 14px;
+    font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(217,59,59,0.25);
+    transition: background .15s, transform .1s;
+  }
+  .primary:hover { background: var(--accent-hover); }
+  .primary:active { transform: scale(0.99); }
+  .secondary-btn {
+    background: var(--surface); color: var(--text);
+    border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 16px;
+    font: inherit; font-weight: 600; cursor: pointer; flex: 1;
+  }
+  .secondary-btn:hover { background: #f3f4f6; }
+
+  /* story result */
+  #story { font-size: 1.12rem; line-height: 1.8; margin: 0; }
+  .filled {
+    background: #fff4d6; color: #8a4b00;
+    padding: 1px 6px; border-radius: 6px; font-weight: 700;
+  }
+  .actions { display: flex; gap: 10px; margin-top: 22px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="snow" id="snow" aria-hidden="true"></div>
+    <span class="pill">🎄 Christmas Edition</span>
+    <h1>Mad Libs<span>.</span></h1>
+    <p>pick a story, fill in the blanks (or let the dice do it), and see what happens.</p>
+    <!-- original flat illustration: snowy hills, geometric trees, a gift and a star -->
+    <svg class="hero-art" viewBox="0 0 720 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path d="M0 80 Q180 30 360 70 T720 55 V130 H0Z" fill="#ffffff" opacity="0.12"/>
+      <g>
+        <polygon points="520,20 490,85 550,85" fill="#0a3326"/>
+        <polygon points="520,5 498,55 542,55" fill="#0d4232"/>
+        <rect x="515" y="85" width="10" height="12" fill="#5b3a1e"/>
+        <polygon points="520,-6 523,1 530,1 524,5 527,12 520,8 513,12 516,5 510,1 517,1" fill="#ffd166"/>
+        <circle cx="508" cy="70" r="4" fill="#d93b3b"/><circle cx="532" cy="62" r="4" fill="#ffd166"/><circle cx="522" cy="40" r="3.5" fill="#d93b3b"/>
+
+        <polygon points="600,45 578,100 622,100" fill="#0a3326"/>
+        <polygon points="600,32 584,75 616,75" fill="#0d4232"/>
+        <circle cx="592" cy="88" r="3.5" fill="#ffd166"/><circle cx="608" cy="66" r="3.5" fill="#d93b3b"/>
+
+        <polygon points="660,55 642,105 678,105" fill="#0a3326"/>
+        <polygon points="660,44 647,82 673,82" fill="#0d4232"/>
+      </g>
+      <rect x="440" y="88" width="34" height="26" rx="3" fill="#d93b3b"/>
+      <rect x="454" y="88" width="6" height="26" fill="#ffd166"/>
+      <path d="M457 88 q-12 -12 -14 -2 q2 4 14 2 q12 2 14 -2 q-2 -10 -14 2z" fill="#ffd166"/>
+      <path d="M0 105 Q200 88 380 102 T720 98 V130 H0Z" fill="#f6f7f9"/>
+    </svg>
+  </header>
+
+  <section id="form-view">
+    <div class="card">
+      <p class="step">Step 1</p>
+      <h2>Choose a story</h2>
+      <div class="tiles" id="tiles"></div>
+    </div>
+
+    <div class="card">
+      <div class="form-head">
+        <div>
+          <p class="step">Step 2</p>
+          <h2>Fill in the blanks</h2>
+        </div>
+        <button type="button" class="ghost" id="fill-all">🎲 Randomize all</button>
+      </div>
+      <form id="word-form">
+        <div class="fields" id="fields"></div>
+        <button type="submit" class="primary">Make my story ✨</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="story-view" class="hidden">
+    <div class="card">
+      <p class="step">Your story</p>
+      <h2 id="story-title"></h2>
+      <p id="story"></p>
+      <div class="actions">
+        <button class="secondary-btn" id="edit">← Edit words</button>
+        <button class="secondary-btn" id="again">Start over</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // falling snow in the header
+  const snow = document.getElementById("snow");
+  for (let i = 0; i < 28; i++) {
+    const f = document.createElement("span");
+    f.className = "flake";
+    const size = 2 + Math.random() * 4;
+    f.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;` +
+      `animation-duration:${6 + Math.random() * 8}s;animation-delay:${-Math.random() * 10}s;opacity:${0.4 + Math.random() * 0.6}`;
+    snow.appendChild(f);
+  }
+
+  // word bank for the dice buttons, about 15 choices per field.
+  // keys must match the placeholder names in the stories (a trailing number is ignored,
+  // so {adjective2} uses the "adjective" list).
+  const wordBank = {
+    "adjective": ["sparkly", "grumpy", "suspicious", "fluffy", "enormous", "sticky", "majestic", "soggy", "ridiculous", "festive", "lumpy", "dramatic", "glittery", "chaotic", "smug"],
+    "vegetable": ["zucchini", "cabbage", "turnip", "potato", "eggplant", "head of lettuce", "butternut squash", "rutabaga", "sweet potato", "cauliflower", "beet", "parsnip", "pumpkin", "radish", "Brussels sprout"],
+    "sport": ["pickleball", "lacrosse", "curling", "bowling", "water polo", "dodgeball", "hockey", "competitive yo-yo", "fencing", "ultimate frisbee", "gymnastics", "chess boxing", "rugby", "cornhole", "synchronized swimming"],
+    "big number": ["1,000", "86,400", "a million", "9,999", "52,000", "a gazillion", "777", "2,024", "40,000", "a bajillion", "1,225", "365,000", "12 million", "8,675,309", "3,000"],
+    "small number": ["two", "three", "zero", "one and a half", "four", "seven", "five", "six", "one", "two and a quarter", "eight", "nine", "half of one", "three-ish", "exactly four"],
+    "kitchen appliance": ["blender", "air fryer", "waffle iron", "toaster oven", "crockpot", "microwave", "stand mixer", "rice cooker", "espresso machine", "can opener", "panini press", "food processor", "Instant Pot", "salad spinner", "electric kettle"],
+    "type of building": ["Waffle House", "bowling alley", "Costco", "laundromat", "parking garage", "Motel 6", "Walmart", "car wash", "DMV", "skating rink", "Olive Garden", "gas station", "Home Depot", "dentist's office", "public library"],
+    "silly name": ["Barnaby Wigglesworth", "Gertrude McFluff", "Sir Pickles", "Dwayne Noodle", "Mildred Buttons", "Reginald Sprinkles", "Dolores Puddingcup", "Chad Thunderbiscuit", "Agnes Jinglebottom", "Kevin Tinsel", "Prudence Snickerdoodle", "Bartholomew Gravy", "Fanny Fruitcake", "Earl Mistletoe", "Winifred Wobble"],
+    "past tense verb": ["sneezed", "fainted", "moonwalked", "yodeled", "exploded", "tap danced", "burped", "cartwheeled", "flossed", "wept", "levitated", "breakdanced", "hiccupped", "proposed", "napped"],
+    "exotic animal": ["platypus", "narwhal", "capybara", "axolotl", "pangolin", "okapi", "lemur", "komodo dragon", "llama", "sloth", "flamingo", "wombat", "kangaroo", "meerkat", "giraffe"],
+    "beverage": ["Mountain Dew", "kombucha", "chocolate milk", "Gatorade", "oat milk", "Red Bull", "pumpkin spice latte", "Diet Coke", "Capri Sun", "hot cocoa", "pickle juice", "LaCroix", "apple cider", "Yoo-hoo", "boxed wine"],
+    "plural noun": ["socks", "marshmallows", "kazoos", "meatballs", "traffic cones", "hamsters", "tubas", "rubber ducks", "candy canes", "fidget spinners", "garden gnomes", "ugly sweaters", "pinecones", "accordions", "fruitcakes"],
+    "verb ending in -ing": ["tap dancing", "yodeling", "grilling", "karaoke-ing", "breakdancing", "juggling", "line dancing", "beatboxing", "leaf blowing", "doing yoga", "playing bagpipes", "jazzercising", "practicing drums", "caroling", "hula hooping"],
+    "color": ["neon green", "lavender", "hot pink", "mustard yellow", "plaid", "glitter gold", "candy-cane striped", "teal", "burnt orange", "tie-dye", "camouflage", "silver sequin", "maroon", "baby blue", "leopard print"],
+    "city": ["Boise", "Pittsburgh", "Tulsa", "Duluth", "Paris", "Albuquerque", "Kalamazoo", "Bethlehem, PA", "Walla Walla", "Truth or Consequences", "Boring, Oregon", "Santa Claus, Indiana", "Toad Suck, Arkansas", "Nome", "Fargo"],
+    "last name": ["Henderson", "Pumpernickel", "Johansson", "Higgins", "Fluffington", "Okafor", "Butterworth", "Schmidt", "Ramirez", "Puddleby", "McGillicuddy", "Nguyen", "Pennywhistle", "Kowalski", "Featherstone"],
+    "casserole ingredient": ["tater tots", "cream of mushroom soup", "crushed Doritos", "canned tuna", "Velveeta", "corn flakes", "French's fried onions", "Spam", "mini marshmallows", "canned yams", "Ritz crackers", "Cheez Whiz", "hot dog slices", "lime Jell-O", "mayonnaise"],
+    "christmas song": ["Jingle Bells", "Silent Night", "Deck the Halls", "Joy to the World", "O Holy Night", "Hark! The Herald Angels Sing", "O Come, All Ye Faithful", "We Wish You a Merry Christmas", "The First Noel", "Away in a Manger", "O Little Town of Bethlehem", "Good King Wenceslas", "God Rest Ye Merry, Gentlemen", "Angels We Have Heard on High", "It Came Upon the Midnight Clear"],
+    "length of time": ["three hours", "forty days and forty nights", "a fortnight", "eleven minutes", "all of Advent", "the entire sermon", "twelve days", "one awkward minute", "until the cows came home", "half a century", "two Super Bowls", "ninety seconds", "the whole offering", "six business days", "a full fiscal quarter"],
+    "body part": ["elbow", "left nostril", "kneecap", "eyebrow", "pinky toe", "belly button", "earlobe", "funny bone", "big toe", "chin", "shin", "armpit", "tailbone", "thumb", "uvula"]
+  };
+
+  // each story uses {placeholders}. the text inside the braces becomes the prompt.
+  const stories = [
+    {
+      emoji: "🐑",
+      title: "The Nativity Play Gets Recast",
+      blurb: "a church pageant goes off-script",
+      text: "This year our church's nativity play took a {adjective} turn. Baby Jesus was played by a {vegetable}, " +
+            "because the Hendersons' baby had a {sport} tournament. Santa Claus showed up uninvited, insisting he'd " +
+            "\"been in the Christmas business for {big number} years\" and deserved a speaking part. " +
+            "The third Wise Man brought gold, frankincense and a {kitchen appliance}, explaining, \"Honestly, nobody knows what myrrh is.\" " +
+            "When the innkeeper said there was no room, Rudolph offered to fly the Holy Family to a nearby {type of building}. " +
+            "Pastor {silly name} called it \"the most theologically {adjective2} pageant since the year the donkey {past tense verb} on stage.\""
+    },
+    {
+      emoji: "🎅",
+      title: "A Letter from Santa to Jesus",
+      blurb: "an apology for the yearly upstaging",
+      text: "Dear Jesus, happy birthday! Sorry I keep upstaging you every December. I know it's YOUR party, " +
+            "but somehow I ended up with the {exotic animal}-powered sleigh and the mall photo shoots. " +
+            "In my defense, you set the bar high. Turning water into {beverage}? Tough act to follow. " +
+            "The elves voted to give you {big number} {plural noun} as an apology. Also, Mrs. Claus wants to know if " +
+            "\"love thy neighbor\" applies to the {adjective} family who keeps {verb ending in -ing} on our roof at 3 a.m. " +
+            "See you at the Christmas Eve service. I'll be the guy in the {color} suit in the back row, " +
+            "with everyone who only shows up on Christmas and Easter. Jolly regards, Santa"
+    },
+    {
+      emoji: "🥘",
+      title: "The Church Christmas Potluck",
+      blurb: "casseroles, eggnog and a minor miracle",
+      text: "Every year, First Church of {city} hosts a Christmas potluck, and every year Frosty the Snowman sits too close to the crockpots. " +
+            "This year Pastor {silly name} preached about the loaves and fishes, then quietly panicked when only {small number} casseroles showed up. " +
+            "Mrs. {last name} brought her famous {adjective} casserole made with {casserole ingredient} and a suspicious amount of {plural noun}. " +
+            "The Grinch tried to steal the dessert table, but his heart grew {big number} sizes when the choir sang \"{christmas song}\" at him. " +
+            "Then the deacons argued for {length of time} about whether the eggnog was strong enough to count as a sin. " +
+            "Everyone agreed the real Christmas miracle was that nobody's {body part} needed medical attention."
+    }
+  ];
+
+  let current = 0;
+  const tiles = document.getElementById("tiles");
+  const fields = document.getElementById("fields");
+  const form = document.getElementById("word-form");
+  const formView = document.getElementById("form-view");
+  const storyView = document.getElementById("story-view");
+
+  // find all {placeholders} in a story, in order, without duplicates
+  function getBlanks(text) {
+    return [...new Set([...text.matchAll(/\{([^}]+)\}/g)].map(m => m[1]))];
+  }
+  const baseKey = key => key.replace(/\d+$/, "");
+
+  // pick a random word, avoiding the one already in the box so every click changes it
+  function randomWord(key, avoid) {
+    const list = wordBank[baseKey(key)] || ["banana"];
+    let word;
+    do { word = list[Math.floor(Math.random() * list.length)]; } while (list.length > 1 && word === avoid);
+    return word;
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function renderTiles() {
+    tiles.innerHTML = "";
+    stories.forEach((s, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tile";
+      b.setAttribute("aria-pressed", i === current);
+      b.innerHTML = `<span class="emoji">${s.emoji}</span><span class="t">${s.title}</span><span class="d">${s.blurb}</span>`;
+      b.addEventListener("click", () => { current = i; renderTiles(); buildFields(); });
+      tiles.appendChild(b);
+    });
+  }
+
+  function buildFields() {
+    fields.innerHTML = "";
+    getBlanks(stories[current].text).forEach(key => {
+      const field = document.createElement("div");
+      field.className = "field";
+
+      const label = document.createElement("label");
+      label.textContent = baseKey(key);
+      label.htmlFor = "w-" + key;
+
+      const wrap = document.createElement("div");
+      wrap.className = "input-wrap";
+
+      const input = document.createElement("input");
+      input.id = "w-" + key;
+      input.name = key;
+      input.required = true;
+      input.autocomplete = "off";
+      input.placeholder = "e.g. " + randomWord(key);
+
+      const dice = document.createElement("button");
+      dice.type = "button";
+      dice.className = "dice";
+      dice.textContent = "🎲";
+      dice.title = "random " + baseKey(key);
+      dice.setAttribute("aria-label", "random " + baseKey(key));
+      dice.addEventListener("click", () => {
+        input.value = randomWord(key, input.value);
+        dice.classList.toggle("spin");
+      });
+
+      wrap.append(input, dice);
+      field.append(label, wrap);
+      fields.appendChild(field);
+    });
+  }
+
+  document.getElementById("fill-all").addEventListener("click", () => {
+    fields.querySelectorAll("input").forEach(input => { input.value = randomWord(input.name, input.value); });
+  });
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const story = stories[current];
+    const words = Object.fromEntries(new FormData(form));
+    document.getElementById("story-title").textContent = story.emoji + " " + story.title;
+    document.getElementById("story").innerHTML = escapeHtml(story.text).replace(/\{([^}]+)\}/g,
+      (_, key) => `<span class="filled">${escapeHtml(words[key] || "")}</span>`);
+    formView.classList.add("hidden");
+    storyView.classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  // go back with the same words still filled in
+  document.getElementById("edit").addEventListener("click", () => {
+    storyView.classList.add("hidden");
+    formView.classList.remove("hidden");
+  });
+
+  document.getElementById("again").addEventListener("click", () => {
+    storyView.classList.add("hidden");
+    formView.classList.remove("hidden");
+    buildFields();
+  });
+
+  renderTiles();
+  buildFields();
+</script>
+</body>
+</html>
