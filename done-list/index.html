@@ -614,26 +614,29 @@ Return JSON: {"thing":"under 10 words, starts with a verb","smaller":"an even sm
 }
 
 // ---------- "I want to do" ----------
+let breaking = false;
 async function breakDown() {
+  if (breaking) return;
   const goal = $('want').value.trim();
   if (!goal) { $('wantResult').textContent = 'Tell me one thing you want to do first.'; $('want').focus(); return; }
   if (!sample) { $('wantResult').textContent = 'Breaking things down needs Claude, which isn’t available in this view.'; return; }
   if (!col) { $('wantResult').textContent = 'Your plans can’t be saved right now.'; return; }
-  $('breakBtn').disabled = true; $('wantResult').textContent = 'Breaking it into tiny steps…';
+  breaking = true; $('breakBtn').disabled = true; $('wantResult').textContent = 'Breaking it into tiny steps…';
   try {
     const out = await sample.json(
 `Someone wants to do this: """${goal}"""
 They are rebuilding everyday routines after a hard stretch. Energy can be low and breaks matter.
-${aboutLine()}Break it into small concrete steps, each about 2 minutes, in a sensible order. The first step must be very easy to start. For anything longer than about 10 minutes, put a short sit-down break step after every 3 or 4 steps. Use between 3 and 12 steps. Plain words, start each step with a verb, no "should".
+${aboutLine()}Break it into small steps, each about 2 minutes, in order. Each step is 2 to 6 words, starts with a verb, no explanations or details. The first step is very easy. Use 3 to 8 steps; if it is a long job, include one short "sit and rest" step. List each step once.
 Return JSON: {"title":"short name for the task, under 6 words","doneAs":"short past-tense phrase for the log, lower case","type":"shared, own, care or none","steps":["..."]}
 ${TYPE_RULES}`, { modelTier: 'default', cache: false });
-    const steps = (Array.isArray(out?.steps) ? out.steps : []).map(s => String(s).slice(0, 140)).filter(Boolean).slice(0, 15);
+    const seen = new Set(), steps = (Array.isArray(out?.steps) ? out.steps : []).map(s => String(s).trim().slice(0, 80)).filter(t => { const k = t.toLowerCase().replace(/[^a-z0-9]/g, ''); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, 8);
     if (!steps.length) throw 0;
+    if (plans.some(p => !p.logged && p.title.toLowerCase() === String(out.title || goal).toLowerCase() && Date.now() - p.at < 60000)) throw 1;
     const plan = { id: 'w' + Date.now(), kind: 'plan', title: String(out.title || goal).slice(0, 80), doneAs: String(out.doneAs || goal).slice(0, 120), type: String(out.type || 'none'), steps: steps.map(t => ({ t, done: false })), at: Date.now(), logged: false };
     plans = [...plans, plan]; render(); savePlan(plan);
     $('want').value = ''; $('wantResult').textContent = 'Here are your steps. Start with the first one.';
   } catch { $('wantResult').textContent = 'I couldn’t break that down just now. Try again in a moment.'; }
-  $('breakBtn').disabled = false;
+  breaking = false; $('breakBtn').disabled = false;
 }
 
 async function smaller(plan, i) {
@@ -642,8 +645,8 @@ async function smaller(plan, i) {
   try {
     const out = await sample.json(
 `This step still feels too big: """${plan.steps[i].t}""" (part of: ${plan.title}).
-Split it into 2 or 3 even smaller steps, each under a minute, each starting with a verb. Return JSON: {"steps":["..."]}`, { modelTier: 'quick', cache: false });
-    const sub = (Array.isArray(out?.steps) ? out.steps : []).map(s => String(s).slice(0, 140)).filter(Boolean).slice(0, 4);
+Split it into 2 or 3 even smaller steps, each 2 to 5 words, starting with a verb, each listed once. Return JSON: {"steps":["..."]}`, { modelTier: 'quick', cache: false });
+    const have = new Set(plan.steps.map(x => x.t.toLowerCase())), sub = [...new Set((Array.isArray(out?.steps) ? out.steps : []).map(s => String(s).trim().slice(0, 80)).filter(Boolean))].filter(t => !have.has(t.toLowerCase())).slice(0, 3);
     if (sub.length) { plan.steps = [...plan.steps.slice(0, i), ...sub.map(t => ({ t, done: false })), ...plan.steps.slice(i + 1)]; savePlan(plan); }
   } catch {}
   busyPlan[plan.id] = false; renderPlans();
