@@ -108,6 +108,10 @@ input[type=text]{font:16px Nunito,sans-serif;min-height:44px;padding:0 12px;bord
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .tchip{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 4px 2px 12px;font-size:14px}
 .tchip button{border:0;background:none;color:var(--soft);width:32px;height:32px;cursor:pointer;font-size:16px}
+.festive .hero{background-image:radial-gradient(circle,rgba(255,255,255,.9) 1.4px,transparent 1.6px),radial-gradient(circle,rgba(255,255,255,.7) 1px,transparent 1.2px);background-size:90px 90px,53px 53px;background-position:0 0,25px 35px;animation:snow 30s linear infinite}
+.festive .card .art{background-image:radial-gradient(circle,rgba(255,255,255,.95) 1.3px,transparent 1.5px);background-size:28px 28px}
+@keyframes snow{to{background-position:0 900px,25px 565px}}
+@media(prefers-reduced-motion:reduce){.festive .hero{animation:none}}
 @media(max-width:520px){.help{display:none}.helpline{display:block!important}}
 </style>
 </head>
@@ -139,15 +143,14 @@ input[type=text]{font:16px Nunito,sans-serif;min-height:44px;padding:0 12px;bord
 
   <div class="two">
     <section class="stage">
-      <h2 id="boxTitle" style="margin:0">Points jar</h2>
+      <h2 id="boxTitle" style="margin:0">Mystery box</h2>
       <div style="width:100%;max-width:320px">
         <div class="jar"><i id="jarFill" style="width:0%"></i></div>
-        <div class="note" id="jarNote">5 points opens a pet box.</div>
+        <div class="note" id="jarNote">The box is quiet. Something is in there…</div>
       </div>
       <div class="boxfig" id="boxfig"></div>
       <div class="reveal" id="reveal" aria-live="polite"></div>
       <button class="btn main" id="openBtn" disabled>Open a pet box</button>
-      <ul class="rules"><li><b>1–3</b> shared chores, by size</li><li><b>½–1½</b> cleaning up after yourself</li><li><b>½</b> self-care that gets something done</li><li><b>0</b> rest and fun, still logged and still count</li></ul>
     </section>
     <section class="panel">
       <h2>What I've done</h2>
@@ -166,7 +169,7 @@ input[type=text]{font:16px Nunito,sans-serif;min-height:44px;padding:0 12px;bord
     </details>
     <details>
       <summary>Real-world treats (optional)</summary>
-      <p class="note" style="margin:0">About one pet box in six also holds one of these.</p>
+      <p class="note" style="margin:0">Sometimes a pet box holds one of these too.</p>
       <div class="row" style="justify-content:flex-start"><input type="text" id="treatIn" placeholder="e.g. fancy tea, 10 minutes of a game"><button class="btn" id="treatAdd">Add</button></div>
       <div class="chips" id="treats"></div>
     </details>
@@ -183,7 +186,8 @@ const shade = (h, f) => toHex(hx(h).map(v => v * f));
 const tint = (h, f) => toHex(hx(h).map(v => v + (255 - v) * f));
 const BOX_COST = 5;
 const fp = n => { n = Math.round((Number(n) || 0) * 2) / 2; const w = Math.floor(n); return (w ? w : '') + (n % 1 ? '½' : '') || '0'; };
-const TYPE_LABEL = { shared: 'shared chore', own: 'after myself', care: 'self-care' };
+const FESTIVE = (() => { const d = new Date(), m = d.getMonth(), day = d.getDate(); return (m === 11) || (m === 0 && day <= 6); })();
+const sym = e => { const n = Math.round((Number(e.points) || 0) * 2) / 2; if (!n) return ''; if (e.type === 'shared' || (!e.type && n % 1 === 0)) return '✦'.repeat(Math.min(3, n)); return '✧'.repeat(Math.min(3, Math.max(1, Math.round(n * 2)))); };
 
 // species: index order is stored in saved pets, so only ever append
 const PETS = [
@@ -319,21 +323,32 @@ function petSvg(species, look) {
     glasses: `<g fill="none" stroke="${dark ? '#ffffff' : '#3b3540'}" stroke-width="1.6"><circle cx="42" cy="61" r="6.4"/><circle cx="58" cy="61" r="6.4"/><path d="M48.4 61 h3.2"/></g>`,
     star: `<path d="M${50 - rx + 10} ${65 - ry + 6} l2 4 4 1 -3 3 1 4 -4 -2 -4 2 1 -4 -3 -3 4 -1z" fill="#ffd84a" stroke="#c99700" stroke-width=".8"/>`
   };
+  let accKey = L.acc;
+  if (FESTIVE) {
+    const top = 65 - ry, f = ['santa', 'antlers', 'scarf', 'holly', 'elf'][hash(L.name + species) % 5];
+    accKey = 'none';
+    if (f === 'santa' || f === 'elf') { const hat = f === 'santa' ? '#e53e3e' : '#2f9e5b', band = f === 'santa' ? '#ffffff' : '#e53e3e', tip = f === 'santa' ? '#ffffff' : '#ffd84a';
+      front.push(`<path d="M37 ${top + 4} Q48 ${top - 22} 75 ${top - 16} Q66 ${top - 6} 65 ${top + 4}Z" fill="${hat}" stroke="${shade(hat, .7)}" stroke-width="1"/><rect x="34" y="${top}" width="34" height="7" rx="3.5" fill="${band}"/><circle cx="76" cy="${top - 16}" r="4.2" fill="${tip}"/>`); }
+    if (f === 'antlers') front.push(pair(`<path d="M40 ${top + 3} L35 ${top - 15} M36 ${top - 8} L29 ${top - 12} M38 ${top - 2} L44 ${top - 9}" stroke="#8a5a36" stroke-width="3" stroke-linecap="round" fill="none"/>`) + `<path d="M34 ${top + 4} q16 -9 32 0" stroke="#5a3a22" stroke-width="2.4" fill="none"/>` + (p.nose === 'beak' ? '' : `<circle cx="50" cy="67" r="3.8" fill="#e53e3e"/><circle cx="49" cy="66" r="1.2" fill="#fff" opacity=".8"/>`));
+    if (f === 'scarf') front.push(`<rect x="${50 - rx + 5}" y="${65 + ry - 16}" width="${2 * rx - 10}" height="7" rx="3.5" fill="#e53e3e"/>${[0,1,2,3].map(k => `<rect x="${50 - rx + 12 + k * (rx - 6) / 2}" y="${65 + ry - 16}" width="3" height="7" fill="#2f9e5b"/>`).join('')}<rect x="58" y="${65 + ry - 12}" width="7" height="13" rx="2" fill="#e53e3e"/><rect x="58" y="${65 + ry - 4}" width="7" height="2.5" fill="#2f9e5b"/>`);
+    if (f === 'holly') front.push(`<g transform="translate(${50 - rx + 12} ${top + 6})"><path d="M0 0 q-10 -4 -14 4 q6 0 6 6 q6 -6 8 -10z M0 0 q4 -10 12 -8 q-2 6 2 10 q-8 0 -14 -2z" fill="#2f9e5b"/><circle cx="-1" cy="-2" r="2.6" fill="#e53e3e"/><circle cx="3" cy="1" r="2.6" fill="#e53e3e"/><circle cx="-3" cy="2" r="2.6" fill="#c53030"/></g>`);
+  }
   if (L.shiny) deco.push([[14,30,1],[86,24,.8],[90,62,.7],[10,70,.6]].map(([sx, sy, s]) => `<path transform="translate(${sx} ${sy}) scale(${s})" d="M0 -7 q1 6 7 7 q-6 1 -7 7 q-1 -6 -7 -7 q6 -1 7 -7z" fill="#ffd84a"/>`).join(''));
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="${u}g" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="${tint(c,.35)}"/><stop offset=".6" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,.86)}"/></radialGradient><clipPath id="${u}c"><ellipse cx="50" cy="65" rx="${rx}" ry="${ry}"/></clipPath></defs>
     <g transform="translate(0 ${24 - ry})"><ellipse cx="50" cy="${65 + ry + 3}" rx="${rx + 2}" ry="4" fill="#000" opacity=".12"/>${back.join('')}${feet}
     <ellipse cx="50" cy="65" rx="${rx}" ry="${ry}" fill="url(#${u}g)" stroke="${L.shiny ? '#e0b000' : dk}" stroke-width="${L.shiny ? 2.4 : 1.5}"/>${pattern}
     <path d="M${50 - rx + 7} ${65 - ry / 3} q4 -12 14 -15" stroke="#fff" stroke-opacity=".6" stroke-width="3" fill="none" stroke-linecap="round"/>
-    ${front.join('')}${eyes}<circle cx="36" cy="67" r="3.2" fill="#ff6f91" opacity=".4"/><circle cx="64" cy="67" r="3.2" fill="#ff6f91" opacity=".4"/>${noses[p.nose] || `<path d="M47 67 q3 3 6 0" stroke="${ink}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`}${accs[L.acc] || ''}</g>${deco.join('')}</svg>`;
+    ${front.join('')}${eyes}<circle cx="36" cy="67" r="3.2" fill="#ff6f91" opacity=".4"/><circle cx="64" cy="67" r="3.2" fill="#ff6f91" opacity=".4"/>${noses[p.nose] || `<path d="M47 67 q3 3 6 0" stroke="${ink}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`}${accs[accKey] || ''}</g>${deco.join('')}</svg>`;
 }
 
 function boxSvg(species, look) {
+  const W = FESTIVE ? ['#d63a3a', '#b52e2e', '#2f9e5b', '#ffd84a'] : ['#ffffff', '#f1e8f3', '#ff5a3c', '#0d6f6c'];
   const inner = species == null ? '' : `<g class="pop"><svg x="40" y="30" width="180" height="180" viewBox="0 0 100 100">${petSvg(species, look).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g>`;
   return `<svg viewBox="0 0 260 260" aria-hidden="true"><ellipse cx="130" cy="236" rx="96" ry="10" fill="#000" opacity=".12"/>
-    <path d="M50 110 h160 v112 a10 10 0 0 1 -10 10 h-140 a10 10 0 0 1 -10 -10z" fill="#ffffff"/><path d="M130 110 h80 v112 a10 10 0 0 1 -10 10 h-70z" fill="#f1e8f3"/>
-    <rect x="118" y="110" width="24" height="122" fill="#ff5a3c"/><text x="90" y="186" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="46" font-weight="600" fill="#0d6f6c">?</text>
-    <g class="lid"><rect x="40" y="86" width="180" height="30" rx="8" fill="#ffffff"/><rect x="130" y="86" width="90" height="30" rx="8" fill="#efe4f1"/><rect x="118" y="86" width="24" height="30" fill="#ff5a3c"/>
-    <path d="M130 86 q-34 -34 -44 -8 q8 14 44 8z M130 86 q34 -34 44 -8 q-8 14 -44 8z" fill="#ff5a3c"/><circle cx="130" cy="84" r="7" fill="#c63d24"/></g>${inner}</svg>`;
+    <path d="M50 110 h160 v112 a10 10 0 0 1 -10 10 h-140 a10 10 0 0 1 -10 -10z" fill="${W[0]}"/><path d="M130 110 h80 v112 a10 10 0 0 1 -10 10 h-70z" fill="${W[1]}"/>
+    <rect x="118" y="110" width="24" height="122" fill="${W[2]}"/><text x="90" y="186" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="46" font-weight="600" fill="${W[3]}">?</text>
+    <g class="lid"><rect x="40" y="86" width="180" height="30" rx="8" fill="${W[0]}"/><rect x="130" y="86" width="90" height="30" rx="8" fill="${W[1]}"/><rect x="118" y="86" width="24" height="30" fill="${W[2]}"/>
+    <path d="M130 86 q-34 -34 -44 -8 q8 14 44 8z M130 86 q34 -34 44 -8 q-8 14 -44 8z" fill="${W[2]}"/><circle cx="130" cy="84" r="7" fill="${shade(W[2], .7)}"/></g>${inner}</svg>`;
 }
 
 // sticker: transparent PNG with a white die-cut edge
@@ -393,12 +408,12 @@ function renderSay() {
 function render() {
   const sorted = [...entries].sort((a, b) => b.at - a.at), today = now().toDateString();
   const todayN = sorted.filter(e => new Date(e.at).toDateString() === today).length;
-  $('stats').innerHTML = `<div><b>${todayN}</b><span>things today</span></div><div><b>${fp(points())}</b><span>points earned</span></div><div><b>${pets.length}</b><span>pets</span></div>`;
+  $('stats').innerHTML = `<div><b>${todayN}</b><span>things today</span></div><div><b>${new Set(entries.map(e => new Date(e.at).toDateString())).size}</b><span>days with a log</span></div><div><b>${pets.length}</b><span>pets</span></div>`;
   renderSay();
 
   const rc = recents();
   $('picksWrap').hidden = !rc.length;
-  $('picks').innerHTML = rc.map((e, i) => `<button class="chip" data-pick="${i}">${esc(e.what)}${e.points ? `<small>+${fp(e.points)}</small>` : ''}</button>`).join('');
+  $('picks').innerHTML = rc.map((e, i) => `<button class="chip" data-pick="${i}">${esc(e.what)}${sym(e) ? `<small>${sym(e)}</small>` : ''}</button>`).join('');
 
   if (!sorted.length) $('log').innerHTML = '<p class="note">Nothing yet. Your first log can be as small as "drank some water".</p>';
   else {
@@ -406,16 +421,17 @@ function render() {
     for (const e of sorted.slice(0, 60)) {
       const d = new Date(e.at), k = d.toDateString();
       if (k !== cur) { if (cur) html += '</ul>'; html += `<div class="day">${esc(k === today ? 'Today' : d.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }))}</div><ul class="log">`; cur = k; }
-      const meta = [e.where, e.category, TYPE_LABEL[e.type]].filter(Boolean).map(esc).join(' · ');
-      html += `<li><span class="t">${esc(fmtTime(d))}</span><span><span class="w">${esc(e.what)}</span>${meta ? `<br><span class="m">${meta}</span>` : ''}</span><span class="pts">${e.points ? '+' + fp(e.points) : ''}</span><button class="x" data-del="${esc(e.id)}" aria-label="Delete this entry">×</button></li>`;
+      const meta = [e.where, e.category].filter(Boolean).map(esc).join(' · ');
+      html += `<li><span class="t">${esc(fmtTime(d))}</span><span><span class="w">${esc(e.what)}</span>${meta ? `<br><span class="m">${meta}</span>` : ''}</span><span class="pts">${sym(e)}</span><button class="x" data-del="${esc(e.id)}" aria-label="Delete this entry">×</button></li>`;
     }
     $('log').innerHTML = html + '</ul>';
   }
 
   const av = available(), sp = spare();
   $('jarFill').style.width = (av ? 100 : (sp / BOX_COST) * 100) + '%';
-  $('boxTitle').textContent = av ? (av === 1 ? 'A pet box is ready' : `${av} pet boxes are ready`) : 'Points jar';
-  $('jarNote').textContent = av ? 'Open it whenever you like.' : `${fp(sp)} of ${BOX_COST} points. ${BOX_COST} points opens a pet box.`;
+  const fill = sp / BOX_COST;
+  $('boxTitle').textContent = av ? (av === 1 ? 'A pet box is ready' : 'Pet boxes are waiting') : 'Mystery box';
+  $('jarNote').textContent = av ? 'Open it whenever you like.' : fill < .25 ? 'The box is quiet. Something is in there…' : fill < .6 ? 'Something is rustling inside.' : fill < .9 ? 'The box is wiggling!' : 'Any moment now…';
   $('openBtn').disabled = !av || !!revealPet;
   if (!revealPet) { $('boxfig').innerHTML = boxSvg(null); }
 
@@ -467,8 +483,8 @@ async function store(items) {
   try { for (const it of items) { const id = 'e' + it.at + Math.random().toString(36).slice(2, 6); await col.doc(id).set({ kind: 'entry', ...it, savedAt: Date.now() }); ids.push(id); } }
   catch (err) { $('result').textContent = err?.code === 'quota_exceeded' ? 'Your log is full. Delete some old entries to keep going.' : 'That didn’t save. Try again in a moment.'; return false; }
   lastAdded = ids;
-  const pts = items.reduce((a, b) => a + b.points, 0);
-  $('result').innerHTML = `<span>Logged: ${esc(items.map(i => i.what).join(', '))}${pts ? ` · +${fp(pts)} point${pts > 1 ? 's' : ''}` : ''}</span><button id="undo">Undo</button>`;
+  const marks = items.map(sym).join(' ');
+  $('result').innerHTML = `<span>Logged: ${esc(items.map(i => i.what).join(', '))}${marks.trim() ? ` <span class="pts">${marks}</span>` : ''}</span><button id="undo">Undo</button>`;
   maybeTip();
   return true;
 }
@@ -597,6 +613,7 @@ $('mic').addEventListener('click', () => {
   dict.start().catch(err => { if ((err?.code || err?.message) === 'not_granted') { dict = null; $('mic').hidden = true; } });
 });
 
+if (FESTIVE) document.body.classList.add('festive');
 render();
 try { $('said').focus({ preventScroll: true }); } catch {}
 
