@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Done List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and gentle: low noise, warm, never scolding
+   IDEA a pet shop counter: one giant button to say what you did, chores fill a jar of points, full jars become blind-box pets
+   PICTURE the giant coral button filling the first screen, your newest pet sitting at its foot
+   COLOUR blush field for the first screen, white below, coral accent, deep teal support; night plum-black
+   TYPE Fredoka (toy-box lettering) + Nunito
+   LAYOUT first screen is only the button; below: today's one thing, pets, log, private settings */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16131c);--ink:light-dark(#1f1a2b,#f3eef8);--soft:light-dark(#6b6378,#b3aac0);--field:light-dark(#ffe1d9,#2e1d27);--panel:light-dark(#faf7fb,#201b28);--line:light-dark(#e7e1ec,#342c3f);--coral:#ff5a3c;--teal:light-dark(#0d6f6c,#5fd3cc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.02em;margin:0}
+h2{font-size:24px;margin-bottom:12px}
+.hero{min-height:100svh;background:var(--field);display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:16px max(5vw,16px) 12px;text-align:center}
+.hero h1{font-size:18px;font-weight:500;color:var(--soft)}
+.center{display:grid;place-items:center;align-content:center;gap:16px;width:100%}
+.big{width:min(80vw,58svh,540px);aspect-ratio:1;border-radius:50%;border:0;background:var(--coral);color:#fff;cursor:pointer;display:grid;place-items:center;align-content:center;gap:10px;padding:12%;box-shadow:0 12px 0 #c63d24;font:600 clamp(22px,4.4vw,34px)/1.1 Fredoka,sans-serif;transition:background .2s}
+.big:active{transform:translateY(6px);box-shadow:0 6px 0 #c63d24}
+.big.on{background:#0d6f6c;box-shadow:0 0 0 18px rgba(13,111,108,.22)}
+.big svg{width:28%;height:auto}
+.big:focus-visible,.btn:focus-visible,textarea:focus,input:focus,.check:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.heard{font-size:20px;font-weight:600;max-width:36ch;min-height:1.5em}
+.result{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:700;min-height:44px}
+.result button{background:none;border:0;color:var(--teal);font:700 16px Nunito,sans-serif;min-height:44px;cursor:pointer;text-decoration:underline}
+.typebox{width:min(560px,100%);display:grid;gap:10px}
+textarea{width:100%;font:16px/1.5 Nunito,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px;resize:vertical;min-height:80px}
+.link{background:none;border:0;color:var(--ink);font:700 16px Nunito,sans-serif;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.foot{display:grid;justify-items:center;gap:2px;color:var(--soft);font-size:14px}
+.foot .pet{width:96px;height:96px}
+.btn{font:700 16px Nunito,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto;display:grid;gap:28px}
+.two{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px}
+.note{color:var(--soft);font-size:14px}
+.today{display:flex;gap:14px;align-items:flex-start}
+.check{flex:none;width:44px;height:44px;border-radius:12px;border:2.5px solid var(--teal);background:var(--bg);cursor:pointer;display:grid;place-items:center;color:#fff;font-size:24px;font-weight:700}
+.check.done{background:var(--teal)}
+.today b{font-size:20px;font-family:Fredoka,sans-serif;font-weight:500;display:block;line-height:1.25}
+.jar{height:22px;border-radius:99px;background:var(--bg);border:1.5px solid var(--line);overflow:hidden;margin:8px 0 4px}
+.jar i{display:block;height:100%;background:var(--coral);border-radius:99px;transition:width .4s}
+.stage{display:grid;justify-items:center;gap:10px;text-align:center;background:var(--field);border-radius:20px;padding:20px}
+.boxfig{width:min(220px,60vw);aspect-ratio:1;position:relative}
+.boxfig svg{position:absolute;inset:0;width:100%;height:100%}
+.lid{transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
+.opened .lid{transform:translate(0,-46px) rotate(-14deg)}
+.pop{opacity:0;transform:translateY(30px) scale(.6);transition:all .5s .25s cubic-bezier(.3,1.6,.5,1)}
+.opened .pop{opacity:1;transform:none}
+.shake{animation:shake .5s}
+@keyframes shake{25%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}75%{transform:rotate(-3deg)}}
+@media(prefers-reduced-motion:reduce){.lid,.pop,.jar i,.big{transition:none}.shake{animation:none}}
+.reveal b{font-family:Fredoka,sans-serif;font-weight:600;font-size:22px;display:block}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--bg)}
+.treat{background:var(--bg);border:2px dashed var(--coral);border-radius:14px;padding:8px 12px;font-weight:700;margin-top:8px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.cell{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px 4px;text-align:center;font-size:13px;position:relative}
+.cell svg{width:100%;height:auto;display:block}
+.cell.missing svg{filter:grayscale(1) brightness(.5);opacity:.22}
+.cell small{display:block;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .n{position:absolute;top:4px;right:6px;font-weight:700;font-size:12px;background:var(--coral);color:#fff;border-radius:99px;padding:0 6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:8px}
+.stats div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px}
+.stats b{font-family:Fredoka,sans-serif;font-size:28px;display:block;line-height:1.1}
+.stats span{font-size:13px;color:var(--soft)}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.log .t{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--teal)}
+.log .w{font-weight:600}
+.log .m{color:var(--soft);font-size:14px}
+.pts{font-weight:700;color:var(--coral);white-space:nowrap}
+.x{width:44px;height:44px;border:0;background:none;color:var(--soft);font-size:22px;cursor:pointer;border-radius:10px}
+.day{font-family:Fredoka,sans-serif;font-weight:500;margin:14px 0 2px;color:var(--soft)}
+details{border-top:1px solid var(--line);padding-top:6px;margin-top:10px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+input[type=text]{font:16px Nunito,sans-serif;min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 180px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 4px 2px 12px;font-size:14px}
+.chip button{border:0;background:none;color:var(--soft);width:32px;height:32px;cursor:pointer;font-size:16px}
+</style>
+</head>
+<body>
+<section class="hero">
+  <h1>My done list</h1>
+  <div class="center">
+    <button class="big" id="big">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      <span id="bigLabel">Tap to tell me what you did</span>
+    </button>
+    <div class="heard" id="heard" aria-live="polite"></div>
+    <div class="result" id="result" aria-live="polite"></div>
+    <div class="typebox" id="typebox" hidden>
+      <textarea id="said" placeholder="e.g. emptied the dishwasher, then watered the plants"></textarea>
+      <div class="row" style="justify-content:center;margin:0"><button class="btn main" id="save">Log it</button></div>
+    </div>
+    <button class="link" id="typeToggle">Type instead</button>
+  </div>
+  <div class="foot"><div class="pet" id="heroPet"></div><span>Scroll for today's one thing and your pets</span></div>
+</section>
+
+<main class="band"><div class="wrap">
+  <section class="panel" id="todayCard">
+    <h2>Today's one thing</h2>
+    <div id="today"><p class="note">Log your first thing today and I'll suggest one small thing.</p></div>
+  </section>
+
+  <div class="two">
+    <section class="stage">
+      <h2 id="boxTitle" style="margin:0">Points jar</h2>
+      <div style="width:100%;max-width:320px">
+        <div class="jar"><i id="jarFill" style="width:0%"></i></div>
+        <div class="note" id="jarNote">Chores earn points. 5 points opens a pet box.</div>
+      </div>
+      <div class="boxfig" id="boxfig"></div>
+      <div class="reveal" id="reveal" aria-live="polite"></div>
+      <button class="btn main" id="openBtn" disabled>Open a pet box</button>
+    </section>
+    <section class="panel">
+      <h2>My pets</h2>
+      <p class="note" style="margin:0 0 12px" id="shelfNote"></p>
+      <div class="shelf" id="shelf"></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>What I've done</h2>
+    <div class="stats" id="stats"></div>
+    <div id="log"><p class="note">Loading your log…</p></div>
+  </section>
+
+  <section class="panel">
+    <h2>Just for me</h2>
+    <details>
+      <summary>About me (private)</summary>
+      <p class="note" style="margin:0">Only you can read this. It goes along with the daily suggestion so it fits you: when your energy is best, how long a break you need, what helps, what to avoid.</p>
+      <textarea id="about" placeholder="e.g. mornings are slow, I do best after lunch. I need a sit-down break every 20 minutes."></textarea>
+      <div class="row"><button class="btn" id="aboutSave">Save</button><span class="note" id="aboutNote"></span></div>
+    </details>
+    <details>
+      <summary>Real-world treats (optional)</summary>
+      <p class="note" style="margin:0">About one pet box in six also holds one of these.</p>
+      <div class="row"><input type="text" id="treatIn" placeholder="e.g. fancy tea, 10 minutes of a game"><button class="btn" id="treatAdd">Add</button></div>
+      <div class="chips" id="treats"></div>
+    </details>
+  </section>
+</div></main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shade = (h, f) => '#' + [1,3,5].map(k => Math.min(255, Math.round(parseInt(h.slice(k,k+2),16)*f)).toString(16).padStart(2,'0')).join('');
+const BOX_COST = 5;
+
+const PETS = [
+  { n:'Kitten', c:'#f4a259', ears:'cat', tail:'cat', nose:'cat' },
+  { n:'Puppy', c:'#d9a066', ears:'dog', tail:'cat', nose:'dog' },
+  { n:'Bunny', c:'#ece6f2', ears:'bunny', tail:'puff', nose:'cat' },
+  { n:'Hamster', c:'#f2c38b', ears:'round', nose:'cat', chub:1 },
+  { n:'Duckling', c:'#ffd84a', nose:'beak', x:['tuft'] },
+  { n:'Goldfish', c:'#ff8a3d', tail:'fish', x:['fins'], nofeet:1 },
+  { n:'Frog', c:'#7ccf6b', x:['eyebumps'], nose:'frog' },
+  { n:'Budgie', c:'#66c7e8', nose:'beak', x:['wings'] },
+  { n:'Hedgehog', c:'#b08463', x:['spikes'], nose:'dog', ears:'round' },
+  { n:'Turtle', c:'#9bd67f', c2:'#4f9a5a', x:['shell'] },
+  { n:'Axolotl', c:'#ffb3c8', c2:'#ff6f9a', x:['gills'], tail:'fish' },
+  { n:'Fox kit', c:'#f07b3f', ears:'fox', tail:'fluffy', nose:'dog' },
+  { n:'Baby dragon', c:'#5fbf9f', c2:'#2f8f73', x:['batwings','horns'], tail:'dragon' },
+  { n:'Unicorn foal', c:'#f6f0ff', x:['mane','horn'], ears:'cat' },
+  { n:'Jackalope', c:'#c9a27e', ears:'bunny', x:['antlers'], tail:'puff', nose:'cat' },
+  { n:'Griffin chick', c:'#e8c26a', c2:'#b98a2e', ears:'cat', nose:'beak', x:['wings'], tail:'cat' },
+  { n:'Winged kitten', c:'#b8a6ff', c2:'#ffffff', ears:'cat', tail:'cat', nose:'cat', x:['wings'] },
+  { n:'Tiny kraken', c:'#b36bd6', x:['tentacles'], nofeet:1 },
+  { n:'Pocket phoenix', c:'#ff6a3d', c2:'#ffb02e', nose:'beak', x:['wings','crest'], tail:'fish' },
+  { n:'Moon bunny', c:'#cfd8ff', ears:'bunny', tail:'puff', nose:'cat', x:['moon'] }
+];
+const RARITY = i => i < 8 ? ['common',10] : i < 12 ? ['uncommon',5] : i < 18 ? ['rare',2] : ['secret',.7];
+
+function petSvg(i) {
+  const p = PETS[i], c = p.c, c2 = p.c2 || shade(c, .78), dk = shade(c, .62), x = p.x || [];
+  const pair = s => s + `<g transform="matrix(-1 0 0 1 100 0)">${s}</g>`;
+  const rx = p.chub ? 31 : 28, back = [], front = [];
+  const ears = {
+    cat: pair(`<path d="M31 50 L34 29 L47 43Z" fill="${c}" stroke="${dk}" stroke-width="1.5"/><path d="M34 46 L36 34 L43 43Z" fill="#ff9fb4"/>`),
+    fox: pair(`<path d="M29 52 L29 22 L48 42Z" fill="${c}" stroke="${dk}" stroke-width="1.5"/><path d="M32 46 L32 30 L43 42Z" fill="#fff3e6"/>`),
+    bunny: pair(`<ellipse cx="39" cy="28" rx="7" ry="19" transform="rotate(-10 39 28)" fill="${c}" stroke="${dk}" stroke-width="1.5"/><ellipse cx="39" cy="30" rx="3.5" ry="13" transform="rotate(-10 39 30)" fill="#ffb3c4"/>`),
+    round: pair(`<circle cx="33" cy="45" r="8" fill="${c}" stroke="${dk}" stroke-width="1.5"/><circle cx="33" cy="45" r="4" fill="#ffb3c4"/>`)
+  };
+  const tails = {
+    cat: `<path d="M74 80 q20 -2 16 -22 q-2 -8 4 -12" stroke="${dk}" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+    fluffy: `<ellipse cx="82" cy="70" rx="11" ry="19" transform="rotate(35 82 70)" fill="${c}" stroke="${dk}" stroke-width="1.5"/><ellipse cx="89" cy="58" rx="5" ry="6" fill="#fff3e6"/>`,
+    puff: `<circle cx="78" cy="80" r="7" fill="#ffffff" stroke="${dk}" stroke-width="1.2"/>`,
+    fish: `<path d="M74 66 L95 50 L91 66 L95 82Z" fill="${c2}" stroke="${dk}" stroke-width="1.2"/>`,
+    dragon: `<path d="M72 82 q18 2 18 -16" stroke="${c}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M84 66 l6 -10 l4 12z" fill="${c2}"/>`
+  };
+  if (p.ears === 'dog') front.push(pair(`<ellipse cx="26" cy="58" rx="7" ry="14" transform="rotate(18 26 58)" fill="${dk}"/>`));
+  else if (p.ears) back.push(ears[p.ears]);
+  if (p.tail) back.push(tails[p.tail]);
+  if (x.includes('wings')) back.push(pair(`<ellipse cx="20" cy="62" rx="9" ry="16" transform="rotate(-35 20 62)" fill="${c2}" stroke="${dk}" stroke-width="1.2"/><path d="M16 58 q6 4 8 10" stroke="${dk}" stroke-width="1" fill="none"/>`));
+  if (x.includes('batwings')) back.push(pair(`<path d="M30 58 L6 42 L11 56 L4 62 L15 64 L10 72 L30 72Z" fill="${c2}" stroke="${dk}" stroke-width="1.2"/>`));
+  if (x.includes('spikes')) { let s = ''; for (let a = 195; a <= 345; a += 15) { const r = a * Math.PI / 180, cx = 50 + Math.cos(r) * 27, cy = 64 + Math.sin(r) * 23, ox = 50 + Math.cos(r) * 38, oy = 64 + Math.sin(r) * 33, px = -Math.sin(r) * 6, py = Math.cos(r) * 6; s += `<path d="M${cx-px} ${cy-py} L${ox} ${oy} L${cx+px} ${cy+py}Z" fill="${shade(c,.55)}"/>`; } back.push(s); }
+  if (x.includes('shell')) back.push(`<ellipse cx="50" cy="58" rx="34" ry="29" fill="${c2}" stroke="${shade(c2,.7)}" stroke-width="2"/><path d="M50 30 v14 M30 44 l10 8 M70 44 l-10 8" stroke="${shade(c2,.7)}" stroke-width="2"/>`);
+  if (x.includes('gills')) back.push(pair(`<path d="M28 54 l-12 -6 M27 60 l-14 0 M28 66 l-12 6" stroke="${c2}" stroke-width="4.5" stroke-linecap="round"/>`));
+  if (x.includes('antlers')) back.push(pair(`<path d="M40 36 L35 16 M36 24 L28 20 M38 30 L45 23" stroke="#8a6a4a" stroke-width="3" stroke-linecap="round" fill="none"/>`));
+  if (x.includes('mane')) back.push(`<path d="M34 46 q8 -16 26 -8 q-6 2 -6 8 q-10 -6 -20 0z" fill="#ff9fd1"/><path d="M40 42 q8 -10 20 -4" stroke="#8fd3ff" stroke-width="4" fill="none" stroke-linecap="round"/>`);
+  if (x.includes('eyebumps')) front.push(pair(`<circle cx="38" cy="45" r="9" fill="${c}" stroke="${dk}" stroke-width="1.5"/><circle cx="38" cy="45" r="4" fill="#1f1a2b"/><circle cx="39.5" cy="43.5" r="1.4" fill="#fff"/>`));
+  if (x.includes('horn')) front.push(`<path d="M46 42 L50 18 L54 42Z" fill="#ffd84a" stroke="#d9a400" stroke-width="1"/><path d="M47.5 34 l5 -2 M48.5 27 l3 -1.5" stroke="#d9a400" stroke-width="1.2"/>`);
+  if (x.includes('horns')) front.push(pair(`<path d="M37 44 L34 31 L44 41Z" fill="#f6e7b0" stroke="#c9b26a" stroke-width="1"/>`));
+  if (x.includes('crest')) front.push(`<path d="M50 42 q-9 -12 -1 -24 q3 8 6 10 q2 -6 0 -11 q10 12 -5 25z" fill="${c2}"/>`);
+  if (x.includes('tuft')) front.push(`<path d="M48 42 q0 -8 -4 -10 M52 42 q2 -8 6 -9" stroke="${dk}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`);
+  if (x.includes('fins')) front.push(pair(`<path d="M26 70 L14 80 L28 80Z" fill="${c2}" stroke="${dk}" stroke-width="1"/>`));
+  if (x.includes('moon')) front.push(`<path d="M50 46 a5 5 0 1 0 5 6 a4 4 0 1 1 -5 -6z" fill="#ffe27a"/>`);
+  if (x.includes('tentacles')) front.push([30,42,58,70].map((tx, k) => `<path d="M${tx} 82 q${k % 2 ? 6 : -6} 8 0 13" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round"/>`).join(''));
+  const eyes = x.includes('eyebumps') ? '' : `<circle cx="42" cy="61" r="3.4" fill="#1f1a2b"/><circle cx="58" cy="61" r="3.4" fill="#1f1a2b"/><circle cx="43.2" cy="59.8" r="1.2" fill="#fff"/><circle cx="59.2" cy="59.8" r="1.2" fill="#fff"/>`;
+  const noses = {
+    cat: `<path d="M48 66 h4 l-2 2.5z" fill="#ff7a95"/><path d="M50 68.5 q-2 3 -5 2 M50 68.5 q2 3 5 2" stroke="#1f1a2b" stroke-width="1.4" fill="none" stroke-linecap="round"/>`,
+    dog: `<ellipse cx="50" cy="67" rx="3.6" ry="2.6" fill="#1f1a2b"/><path d="M50 69.5 q-2 3 -5 2 M50 69.5 q2 3 5 2" stroke="#1f1a2b" stroke-width="1.4" fill="none" stroke-linecap="round"/>`,
+    beak: `<path d="M45 66 L55 66 L50 72Z" fill="#ff9f1c" stroke="#d97a00" stroke-width="1"/>`,
+    frog: `<path d="M38 68 q12 9 24 0" stroke="#1f1a2b" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
+  };
+  const feet = p.nofeet ? '' : `<ellipse cx="38" cy="87" rx="7" ry="4" fill="${dk}"/><ellipse cx="62" cy="87" rx="7" ry="4" fill="${dk}"/>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="92" rx="30" ry="4.5" fill="#000" opacity=".12"/>${back.join('')}${feet}
+    <ellipse cx="50" cy="65" rx="${rx}" ry="24" fill="${c}" stroke="${dk}" stroke-width="1.5"/>
+    <ellipse cx="50" cy="73" rx="${rx - 12}" ry="13" fill="#ffffff" opacity=".35"/>
+    <path d="M${50 - rx + 7} 58 q4 -12 14 -15" stroke="#fff" stroke-opacity=".6" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${front.join('')}${eyes}<circle cx="37" cy="67" r="3.2" fill="#ff6f91" opacity=".4"/><circle cx="63" cy="67" r="3.2" fill="#ff6f91" opacity=".4"/>${noses[p.nose] || `<path d="M47 67 q3 3 6 0" stroke="#1f1a2b" stroke-width="1.6" fill="none" stroke-linecap="round"/>`}</svg>`;
+}
+
+function boxSvg(item) {
+  const inner = item == null ? '' : `<g class="pop"><svg x="50" y="6" width="160" height="160" viewBox="0 0 100 100">${petSvg(item).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g>`;
+  return `<svg viewBox="0 0 260 260" aria-hidden="true"><ellipse cx="130" cy="236" rx="96" ry="10" fill="#000" opacity=".12"/>${inner}
+    <path d="M50 110 h160 v112 a10 10 0 0 1 -10 10 h-140 a10 10 0 0 1 -10 -10z" fill="#ffffff"/><path d="M130 110 h80 v112 a10 10 0 0 1 -10 10 h-70z" fill="#f1e8f3"/>
+    <rect x="118" y="110" width="24" height="122" fill="#ff5a3c"/><text x="90" y="186" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="46" font-weight="600" fill="#0d6f6c">?</text>
+    <g class="lid"><rect x="40" y="86" width="180" height="30" rx="8" fill="#ffffff"/><rect x="130" y="86" width="90" height="30" rx="8" fill="#efe4f1"/><rect x="118" y="86" width="24" height="30" fill="#ff5a3c"/>
+    <path d="M130 86 q-34 -34 -44 -8 q8 14 44 8z M130 86 q34 -34 44 -8 q-8 14 -44 8z" fill="#ff5a3c"/><circle cx="130" cy="84" r="7" fill="#c63d24"/></g></svg>`;
+}
+
+let col = null, sample = null, dict = null, starterChecked = false;
+let entries = [], pets = [], state = { treats: [], about: '', tip: null, starterGiven: false };
+let lastAdded = [], stQueue = Promise.resolve(), tipBusy = false;
+const now = () => new Date();
+const dayId = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+const fmtTime = d => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const stamp = d => d.toLocaleString([], { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const points = () => entries.reduce((a, e) => a + (Number(e.points) || 0), 0);
+const boxPets = () => pets.filter(p => p.source === 'box').length;
+const available = () => Math.max(0, Math.floor(points() / BOX_COST) - boxPets());
+const spare = () => Math.max(0, points() - boxPets() * BOX_COST);
+
+function saveState(patch) {
+  state = { ...state, ...patch };
+  render();
+  if (!col) return;
+  const body = { kind: 'state', treats: state.treats, about: state.about, tip: state.tip, starterGiven: !!state.starterGiven };
+  stQueue = stQueue.then(() => col.doc('state').set(body)).catch(() => {});
+}
+
+function render() {
+  const sorted = [...entries].sort((a, b) => b.at - a.at), today = now().toDateString();
+  const todayN = sorted.filter(e => new Date(e.at).toDateString() === today).length;
+  $('stats').innerHTML = `<div><b>${todayN}</b><span>things today</span></div><div><b>${points()}</b><span>points earned</span></div><div><b>${pets.length}</b><span>pets</span></div>`;
+
+  if (!sorted.length) $('log').innerHTML = '<p class="note">Nothing yet. Your first log can be as small as "drank some water".</p>';
+  else {
+    let html = '', cur = '';
+    for (const e of sorted.slice(0, 60)) {
+      const d = new Date(e.at), k = d.toDateString();
+      if (k !== cur) { if (cur) html += '</ul>'; html += `<div class="day">${esc(k === today ? 'Today' : d.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }))}</div><ul class="log">`; cur = k; }
+      const meta = [e.where, e.category].filter(Boolean).map(esc).join(' · ');
+      html += `<li><span class="t">${esc(fmtTime(d))}</span><span><span class="w">${esc(e.what)}</span>${meta ? `<br><span class="m">${meta}</span>` : ''}</span><span class="pts">${e.points ? '+' + esc(e.points) : ''}</span><button class="x" data-del="${esc(e.id)}" aria-label="Delete this entry">×</button></li>`;
+    }
+    $('log').innerHTML = html + '</ul>';
+  }
+
+  const av = available(), sp = spare();
+  $('jarFill').style.width = (av ? 100 : (sp / BOX_COST) * 100) + '%';
+  $('boxTitle').textContent = av ? (av === 1 ? 'A pet box is ready' : `${av} pet boxes are ready`) : 'Points jar';
+  $('jarNote').textContent = av ? 'Open it whenever you like.' : `${sp} of ${BOX_COST} points. Chores earn points, and ${BOX_COST} opens a pet box.`;
+  $('openBtn').disabled = !av;
+  if (!$('boxfig').dataset.showing) $('boxfig').innerHTML = boxSvg(null);
+
+  const counts = {}; pets.forEach(p => counts[p.species] = (counts[p.species] || 0) + 1);
+  $('shelf').innerHTML = PETS.map((p, i) => counts[i]
+    ? `<div class="cell">${counts[i] > 1 ? `<span class="n">×${counts[i]}</span>` : ''}${petSvg(i)}<small>${esc(p.n)}</small></div>`
+    : `<div class="cell missing">${petSvg(i)}<small>${RARITY(i)[0] === 'secret' ? '???' : RARITY(i)[0]}</small></div>`).join('');
+  $('shelfNote').textContent = `${Object.keys(counts).length} of ${PETS.length} kinds found. Real and imaginary, all small enough to hold.`;
+  const newest = [...pets].sort((a, b) => b.at - a.at)[0];
+  $('heroPet').innerHTML = newest ? petSvg(newest.species) : '';
+
+  const t = state.tip;
+  if (tipBusy) $('today').innerHTML = '<p class="note">Thinking of one small thing for today…</p>';
+  else if (t && t.day === dayId(now())) $('today').innerHTML = `<div class="today"><button class="check${t.done ? ' done' : ''}" id="tipCheck" aria-label="${t.done ? 'Done' : 'Mark as done'}" ${t.done ? 'disabled' : ''}>${t.done ? '✓' : ''}</button><div><b>${esc(t.thing)}</b>${t.smaller ? `<span class="note">Smaller version: ${esc(t.smaller)}</span>` : ''}</div></div>`;
+  else $('today').innerHTML = `<p class="note">${todayN ? 'Suggestions need Claude, which isn’t available in this view.' : 'Log your first thing today and I’ll suggest one small thing.'}</p>`;
+
+  $('treats').innerHTML = (state.treats || []).map((x, i) => `<span class="chip">${esc(x)}<button data-treat="${i}" aria-label="Remove treat">×</button></span>`).join('') || '<span class="note">No treats yet.</span>';
+  if (document.activeElement !== $('about')) $('about').value = state.about || '';
+}
+
+async function parse(text) {
+  const d = now(), fallback = [{ what: text.trim().slice(0, 140), category: '', where: '', points: 0, at: d.getTime() }];
+  if (!sample) return fallback;
+  const places = [...new Set(entries.map(e => e.where).filter(Boolean))].slice(0, 20);
+  const out = await sample.json(
+`Someone is logging things they have done, by speaking. Split what they said into separate things done and tidy each one.
+Right now it is ${stamp(d)} (their local time). Places they have used before: ${places.join(', ') || 'none yet'}. Reuse one when it fits.
+Return JSON: {"items":[{"what":"short past-tense phrase, under 8 words, lower case","category":"one of: kitchen, laundry, tidying, cleaning, meals, errands, admin, family, pets, outside, self-care, rest, fun, other","where":"place or room if said or obvious, else empty string","chore":true or false,"effort":1, 2 or 3,"minutesAgo":number}]}
+chore is true for household work: cooking, dishes, laundry, tidying, cleaning, shopping, bills and paperwork, caring for family members, pets or plants, outdoor jobs. It is false for rest, fun, hobbies and looking after yourself.
+effort: 1 for a few minutes, 2 for a bigger job, 3 for a big job. minutesAgo is 0 unless they said when; then estimate it.
+What they said: """${text}"""`, { modelTier: 'quick' });
+  const items = Array.isArray(out?.items) ? out.items : [];
+  if (!items.length) return fallback;
+  return items.slice(0, 8).map(it => ({
+    what: String(it.what || text).slice(0, 140), category: String(it.category || '').slice(0, 30), where: String(it.where || '').slice(0, 40),
+    points: it.chore ? Math.max(1, Math.min(3, Math.round(Number(it.effort) || 1))) : 0,
+    at: d.getTime() - Math.max(0, Math.min(1440, Number(it.minutesAgo) || 0)) * 60000
+  }));
+}
+
+async function logText(text) {
+  text = text.trim();
+  if (!text) { $('result').textContent = 'I didn’t catch anything. Tap and try again.'; return null; }
+  if (!col) { $('result').textContent = 'Your log can’t be reached right now, so this wasn’t saved.'; return null; }
+  $('result').textContent = 'Saving…';
+  const items = await parse(text).catch(() => [{ what: text.slice(0, 140), category: '', where: '', points: 0, at: Date.now() }]);
+  const ids = [];
+  try {
+    for (const it of items) { const id = 'e' + it.at + Math.random().toString(36).slice(2, 6); await col.doc(id).set({ kind: 'entry', ...it, savedAt: Date.now() }); ids.push(id); }
+  } catch (err) {
+    $('result').textContent = err?.code === 'quota_exceeded' ? 'Your log is full. Delete some old entries to keep going.' : 'That didn’t save. Try again in a moment.';
+    return null;
+  }
+  lastAdded = ids;
+  const pts = items.reduce((a, b) => a + b.points, 0), names = items.map(i => i.what).join(', ');
+  $('result').innerHTML = `<span>Logged: ${esc(names)}${pts ? ` · +${pts} point${pts > 1 ? 's' : ''}` : ''}</span><button id="undo">Undo</button>`;
+  $('heard').textContent = '';
+  maybeTip();
+  return items;
+}
+
+async function maybeTip() {
+  if (!sample || tipBusy || state.tip?.day === dayId(now())) return;
+  tipBusy = true; render();
+  try {
+    const recent = [...entries].sort((a, b) => a.at - b.at).slice(-120).map(e => `${stamp(new Date(e.at))} | ${e.what} | ${e.category || '-'}`).join('\n');
+    const about = (state.about || '').trim();
+    const out = await sample.json(
+`You help someone rebuild everyday routines after a hard stretch. Energy can be low and breaks matter. Suggest exactly ONE small thing for today.
+Right now: ${stamp(now())}.
+${about ? `What they have told you about themselves:\n"""${about}"""\n` : ''}Their recent log (time | what | category):
+${recent || '(nothing yet)'}
+
+Pick something that fits their patterns and that hasn't been done for a while, or a gentle rest if today has been busy. It must take about 2 minutes. Warm, plain words, no "should".
+Return JSON: {"thing":"under 10 words, starts with a verb","smaller":"an even smaller version, under 10 words"}`, { modelTier: 'default', cache: false });
+    if (out?.thing) saveState({ tip: { day: dayId(now()), thing: String(out.thing).slice(0, 120), smaller: String(out.smaller || '').slice(0, 120), done: false } });
+  } catch {}
+  tipBusy = false; render();
+}
+
+function pickSpecies() {
+  const owned = new Set(pets.map(p => p.species));
+  const w = PETS.map((_, i) => RARITY(i)[1] * (owned.has(i) ? 0.6 : 1));
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < w.length; i++) { r -= w[i]; if (r <= 0) return i; }
+  return 0;
+}
+
+async function openBox() {
+  if (!available() || !col) return;
+  const species = pickSpecies(), tr = state.treats || [];
+  const treat = tr.length && Math.random() < 1 / 6 ? tr[Math.floor(Math.random() * tr.length)] : null;
+  $('openBtn').disabled = true;
+  const fig = $('boxfig'); fig.dataset.showing = '1'; fig.innerHTML = boxSvg(species); fig.classList.remove('opened'); fig.classList.add('shake');
+  setTimeout(() => { fig.classList.remove('shake'); fig.classList.add('opened'); }, 500);
+  const isNew = !pets.some(p => p.species === species);
+  $('reveal').innerHTML = `<b>${esc(PETS[species].n)}</b><span class="tag">${esc(RARITY(species)[0])}</span> <span class="note">${isNew ? 'New to your family!' : 'Another one joins the gang.'}</span>${treat ? `<div class="treat">Bonus treat: ${esc(treat)}</div>` : ''}`;
+  try { await col.doc('p' + Date.now()).set({ kind: 'pet', species, source: 'box', treat, at: Date.now() }); }
+  catch { $('reveal').insertAdjacentHTML('beforeend', '<div class="note">Couldn’t save this pet. The box is still waiting.</div>'); }
+  setTimeout(() => { delete fig.dataset.showing; fig.classList.remove('opened'); render(); }, 4000);
+}
+
+async function grantStarter() {
+  const species = Math.floor(Math.random() * 8);
+  saveState({ starterGiven: true });
+  try { await col.doc('p' + Date.now()).set({ kind: 'pet', species, source: 'starter', at: Date.now() }); } catch {}
+  $('reveal').innerHTML = `<b>Meet ${esc(PETS[species].n)}</b><span class="note">Your first pet, here to keep you company.</span>`;
+}
+
+// giant button
+let listening = false, heardText = '', typing = false;
+function setTyping(on) { typing = on; $('typebox').hidden = !on; $('typeToggle').textContent = on ? 'Use the button instead' : 'Type instead'; if (on) $('said').focus(); }
+$('big').addEventListener('click', () => {
+  if (!dict) { setTyping(true); return; }
+  if (listening) { dict.stop().catch(() => {}); return; }
+  heardText = ''; $('heard').textContent = ''; $('result').textContent = '';
+  dict.start().catch(err => {
+    if ((err?.code || err?.message) === 'not_granted') { dict = null; $('bigLabel').textContent = 'Tap to type what you did'; setTyping(true); }
+  });
+});
+$('typeToggle').addEventListener('click', () => setTyping(!typing));
+$('save').addEventListener('click', async () => { $('save').disabled = true; const r = await logText($('said').value); if (r) $('said').value = ''; $('save').disabled = false; });
+$('said').addEventListener('keydown', ev => { if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) $('save').click(); });
+$('result').addEventListener('click', async ev => {
+  if (ev.target.id !== 'undo') return;
+  const ids = lastAdded; lastAdded = [];
+  for (const id of ids) { try { await col.doc(id).delete(); } catch {} }
+  $('result').textContent = 'Undone.';
+});
+$('today').addEventListener('click', async ev => {
+  if (ev.target.id !== 'tipCheck' || !state.tip || state.tip.done) return;
+  const t = state.tip; saveState({ tip: { ...t, done: true } });
+  await logText(t.thing);
+});
+$('openBtn').addEventListener('click', openBox);
+$('log').addEventListener('click', async ev => { const b = ev.target.closest('[data-del]'); if (b && col) { try { await col.doc(b.dataset.del).delete(); } catch {} } });
+$('aboutSave').addEventListener('click', () => { saveState({ about: $('about').value.slice(0, 2000) }); $('aboutNote').textContent = 'Saved, only for you.'; });
+$('treatAdd').addEventListener('click', () => { const v = $('treatIn').value.trim(); if (!v) return; $('treatIn').value = ''; saveState({ treats: [...(state.treats || []), v.slice(0, 60)] }); });
+$('treatIn').addEventListener('keydown', ev => { if (ev.key === 'Enter') $('treatAdd').click(); });
+$('treats').addEventListener('click', ev => { const b = ev.target.closest('[data-treat]'); if (b) saveState({ treats: (state.treats || []).filter((_, i) => i !== +b.dataset.treat) }); });
+
+render();
+
+(async () => {
+  const [d, u, s, dc] = await Promise.all(['db', 'user', 'sample', 'dictation'].map(n => window.claude?.use ? window.claude.use(n).catch(() => null) : null));
+  sample = s; dict = dc;
+  if (dict) {
+    dict.onPartial(({ text }) => { $('heard').textContent = (heardText ? heardText + ' ' : '') + text; });
+    dict.onFinal(({ text }) => { heardText = (heardText ? heardText + ' ' : '') + text; $('heard').textContent = heardText; });
+    dict.onState(({ state: st }) => {
+      const was = listening; listening = st === 'listening';
+      $('big').classList.toggle('on', listening);
+      $('bigLabel').textContent = listening ? 'Listening… tap when you’re done' : 'Tap to tell me what you did';
+      if (was && !listening) logText(heardText || $('heard').textContent);
+    });
+  } else $('bigLabel').textContent = 'Tap to type what you did';
+  const uid = u ? await u.id() : null;
+  if (!d || !uid) { $('log').innerHTML = '<p class="note">Your private log isn’t available in this view. Open this page signed in to Claude to save entries.</p>'; return; }
+  col = d.collection('data/users/' + uid);
+  const timer = setTimeout(() => { if (!entries.length) $('log').innerHTML = '<p class="note">Your log can’t be reached yet. It will appear when the connection comes back.</p>'; }, 10000);
+  col.onSnapshot(snap => {
+    const docs = snap.docs.map(x => ({ id: x.id, ...x.data() }));
+    entries = docs.filter(x => x.kind === 'entry' && typeof x.at === 'number');
+    pets = docs.filter(x => x.kind === 'pet' && Number.isInteger(x.species) && PETS[x.species]);
+    const st = docs.find(x => x.id === 'state');
+    if (st) state = { treats: Array.isArray(st.treats) ? st.treats.map(String) : [], about: String(st.about || ''), tip: st.tip && typeof st.tip === 'object' ? { day: String(st.tip.day), thing: String(st.tip.thing || ''), smaller: String(st.tip.smaller || ''), done: !!st.tip.done } : null, starterGiven: !!st.starterGiven };
+    render();
+    if (!snap.metadata.fromCache) {
+      clearTimeout(timer);
+      if (!starterChecked) { starterChecked = true; if (!pets.length && !state.starterGiven) grantStarter(); }
+    }
+  }, () => { clearTimeout(timer); $('log').innerHTML = '<p class="note">Your log stopped syncing. Reload the page to reconnect.</p>'; });
+})();
+}
+</script>
+</body>
+</html>
