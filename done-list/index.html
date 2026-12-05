@@ -8,11 +8,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday and gentle: low noise, warm, never scolding
-   IDEA a pet shop counter: one giant button to say what you did, chores fill a jar of points, full jars become blind-box pets
-   PICTURE the giant coral button filling the first screen, your newest pet sitting at its foot
+   IDEA a little chat with your newest pet: you tell it what you did, chores fill a points jar, full jars hatch blind-box pets
+   PICTURE the chat box itself on a blush field, your newest pet asking the question; below, a carousel of every pet you've met
    COLOUR blush field for the first screen, white below, coral accent, deep teal support; night plum-black
    TYPE Fredoka (toy-box lettering) + Nunito
-   LAYOUT first screen is only the button; below: today's one thing, pets, log, private settings */
+   LAYOUT first screen: pet bubble, big text box, quick picks; below: pet carousel, points jar beside the log, private settings */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#16131c);--ink:light-dark(#1f1a2b,#f3eef8);--soft:light-dark(#6b6378,#b3aac0);--field:light-dark(#ffe1d9,#2e1d27);--panel:light-dark(#faf7fb,#201b28);--line:light-dark(#e7e1ec,#342c3f);--coral:#ff5a3c;--teal:light-dark(#0d6f6c,#5fd3cc)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -21,39 +21,61 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.02em;margin:0}
 h2{font-size:24px;margin-bottom:12px}
-.hero{min-height:100svh;background:var(--field);display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:16px max(5vw,16px) 12px;text-align:center}
-.hero h1{font-size:18px;font-weight:500;color:var(--soft)}
-.center{display:grid;place-items:center;align-content:center;gap:16px;width:100%}
-.big{width:min(80vw,58svh,540px);aspect-ratio:1;border-radius:50%;border:0;background:var(--coral);color:#fff;cursor:pointer;display:grid;place-items:center;align-content:center;gap:10px;padding:12%;box-shadow:0 12px 0 #c63d24;font:600 clamp(22px,4.4vw,34px)/1.1 Fredoka,sans-serif;transition:background .2s}
-.big:active{transform:translateY(6px);box-shadow:0 6px 0 #c63d24}
-.big.on{background:#0d6f6c;box-shadow:0 0 0 18px rgba(13,111,108,.22)}
-.big svg{width:28%;height:auto}
-.big:focus-visible,.btn:focus-visible,textarea:focus,input:focus,.check:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
-.heard{font-size:20px;font-weight:600;max-width:36ch;min-height:1.5em}
-.result{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:700;min-height:44px}
+button{-webkit-tap-highlight-color:transparent}
+.hero{min-height:100svh;background:var(--field);padding:20px max(5vw,16px) 16px;display:grid;grid-template-rows:auto 1fr auto}
+.col{width:100%;max-width:640px;margin:0 auto}
+.hero h1{font-size:18px;font-weight:500;color:var(--soft);text-align:center}
+.chat{display:grid;gap:14px;align-content:center;padding:18px 0}
+.bubble{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:end}
+.bubble .av{width:72px;height:72px}
+.say{background:var(--bg);border-radius:20px 20px 20px 6px;padding:14px 16px;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.say b{font-family:Fredoka,sans-serif;font-weight:500;font-size:19px;line-height:1.25;display:block}
+.say .note{display:block}
+.tiprow{display:flex;gap:12px;align-items:flex-start;margin-top:8px}
+.check{flex:none;width:44px;height:44px;border-radius:12px;border:2.5px solid var(--teal);background:var(--bg);cursor:pointer;display:grid;place-items:center;color:#fff;font-size:24px;font-weight:700}
+.check.done{background:var(--teal)}
+.box{background:var(--bg);border:2px solid var(--line);border-radius:22px;padding:12px;display:grid;gap:8px}
+.box:focus-within{border-color:var(--coral)}
+textarea{width:100%;font:20px/1.45 Nunito,sans-serif;color:var(--ink);background:transparent;border:0;outline:0;resize:none;min-height:116px;padding:6px}
+.boxrow{display:flex;gap:10px;align-items:center}
+.mic{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:var(--panel);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.mic.on{background:var(--teal);color:#fff;box-shadow:0 0 0 6px color-mix(in srgb,var(--teal) 25%,transparent)}
+.mic svg{width:24px;height:24px}
+.help{flex:1;font-size:14px;color:var(--soft);line-height:1.35}
+.send{flex:none;margin-left:auto;font:700 17px Nunito,sans-serif;min-height:52px;padding:0 22px;border-radius:16px;border:0;background:var(--coral);color:#fff;cursor:pointer}
+.send:disabled{opacity:.5}
+.send:focus-visible,.mic:focus-visible,.btn:focus-visible,.chip:focus-visible,.check:focus-visible,.nav:focus-visible,input:focus{outline:3px solid var(--teal);outline-offset:3px}
+.result{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:700;min-height:44px;padding:0 6px}
 .result button{background:none;border:0;color:var(--teal);font:700 16px Nunito,sans-serif;min-height:44px;cursor:pointer;text-decoration:underline}
-.typebox{width:min(560px,100%);display:grid;gap:10px}
-textarea{width:100%;font:16px/1.5 Nunito,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px;resize:vertical;min-height:80px}
-.link{background:none;border:0;color:var(--ink);font:700 16px Nunito,sans-serif;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.foot{display:grid;justify-items:center;gap:2px;color:var(--soft);font-size:14px}
-.foot .pet{width:96px;height:96px}
-.btn{font:700 16px Nunito,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.btn:disabled{opacity:.45;cursor:default}
+.picks-h{font-size:14px;color:var(--soft);margin:0 6px}
+.picks{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 15px Nunito,sans-serif;min-height:44px;padding:0 14px;border-radius:99px;border:1.5px solid color-mix(in srgb,var(--coral) 35%,var(--line));background:var(--bg);color:var(--ink);cursor:pointer}
+.chip small{color:var(--coral);font-weight:700;margin-left:4px}
+.foot{text-align:center;color:var(--soft);font-size:14px}
 .band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
 .wrap{max-width:1100px;margin:0 auto;display:grid;gap:28px}
 .two{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px}
 .note{color:var(--soft);font-size:14px}
-.today{display:flex;gap:14px;align-items:flex-start}
-.check{flex:none;width:44px;height:44px;border-radius:12px;border:2.5px solid var(--teal);background:var(--bg);cursor:pointer;display:grid;place-items:center;color:#fff;font-size:24px;font-weight:700}
-.check.done{background:var(--teal)}
-.today b{font-size:20px;font-family:Fredoka,sans-serif;font-weight:500;display:block;line-height:1.25}
-.jar{height:22px;border-radius:99px;background:var(--bg);border:1.5px solid var(--line);overflow:hidden;margin:8px 0 4px}
+.btn{font:700 16px Nunito,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.carhead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.carhead h2{margin:0}
+.navs{display:flex;gap:8px}
+.nav{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+.car{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:thin}
+.card{flex:0 0 min(240px,74vw);scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:14px;display:grid;gap:4px;text-align:center;position:relative}
+.card .art{border-radius:18px;aspect-ratio:1;display:grid;place-items:center}
+.card .art svg{width:88%;height:88%}
+.card b{font-family:Fredoka,sans-serif;font-weight:600;font-size:22px}
+.card .badge{position:absolute;top:22px;left:22px;font-size:12px;font-weight:700;background:var(--coral);color:#fff;border-radius:99px;padding:2px 9px}
+.card .badge.gold{left:auto;right:22px;background:#c99700}
+.stage{align-self:start;display:grid;justify-items:center;gap:10px;text-align:center;background:var(--field);border-radius:20px;padding:20px;align-content:start}
+.jar{height:22px;border-radius:99px;background:var(--bg);border:1.5px solid var(--line);overflow:hidden;margin:6px 0 4px}
 .jar i{display:block;height:100%;background:var(--coral);border-radius:99px;transition:width .4s}
-.stage{display:grid;justify-items:center;gap:10px;text-align:center;background:var(--field);border-radius:20px;padding:20px}
-.boxfig{width:min(220px,60vw);aspect-ratio:1;position:relative}
+.boxfig{width:min(210px,60vw);aspect-ratio:1;position:relative}
 .boxfig svg{position:absolute;inset:0;width:100%;height:100%}
 .lid{transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
 .opened .lid{transform:translate(0,-46px) rotate(-14deg)}
@@ -61,16 +83,9 @@ textarea{width:100%;font:16px/1.5 Nunito,sans-serif;color:var(--ink);background:
 .opened .pop{opacity:1;transform:none}
 .shake{animation:shake .5s}
 @keyframes shake{25%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}75%{transform:rotate(-3deg)}}
-@media(prefers-reduced-motion:reduce){.lid,.pop,.jar i,.big{transition:none}.shake{animation:none}}
-.reveal b{font-family:Fredoka,sans-serif;font-weight:600;font-size:22px;display:block}
-.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--bg)}
+@media(prefers-reduced-motion:reduce){.lid,.pop,.jar i{transition:none}.shake{animation:none}.car{scroll-behavior:auto}}
+.reveal b{font-family:Fredoka,sans-serif;font-weight:600;font-size:24px;display:block}
 .treat{background:var(--bg);border:2px dashed var(--coral);border-radius:14px;padding:8px 12px;font-weight:700;margin-top:8px}
-.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
-.cell{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px 4px;text-align:center;font-size:13px;position:relative}
-.cell svg{width:100%;height:auto;display:block}
-.cell.missing svg{filter:grayscale(1) brightness(.5);opacity:.22}
-.cell small{display:block;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cell .n{position:absolute;top:4px;right:6px;font-weight:700;font-size:12px;background:var(--coral);color:#fff;border-radius:99px;padding:0 6px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:8px}
 .stats div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px}
 .stats b{font-family:Fredoka,sans-serif;font-size:28px;display:block;line-height:1.1}
@@ -85,36 +100,39 @@ textarea{width:100%;font:16px/1.5 Nunito,sans-serif;color:var(--ink);background:
 .day{font-family:Fredoka,sans-serif;font-weight:500;margin:14px 0 2px;color:var(--soft)}
 details{border-top:1px solid var(--line);padding-top:6px;margin-top:10px}
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+details textarea{font-size:16px;min-height:90px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);resize:vertical;padding:12px}
 input[type=text]{font:16px Nunito,sans-serif;min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 180px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;justify-content:center}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chip{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 4px 2px 12px;font-size:14px}
-.chip button{border:0;background:none;color:var(--soft);width:32px;height:32px;cursor:pointer;font-size:16px}
+.tchip{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 4px 2px 12px;font-size:14px}
+.tchip button{border:0;background:none;color:var(--soft);width:32px;height:32px;cursor:pointer;font-size:16px}
+@media(max-width:520px){.help{display:none}.helpline{display:block!important}}
 </style>
 </head>
 <body>
 <section class="hero">
   <h1>My done list</h1>
-  <div class="center">
-    <button class="big" id="big">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-      <span id="bigLabel">Tap to tell me what you did</span>
-    </button>
-    <div class="heard" id="heard" aria-live="polite"></div>
-    <div class="result" id="result" aria-live="polite"></div>
-    <div class="typebox" id="typebox" hidden>
-      <textarea id="said" placeholder="e.g. emptied the dishwasher, then watered the plants"></textarea>
-      <div class="row" style="justify-content:center;margin:0"><button class="btn main" id="save">Log it</button></div>
+  <div class="chat col">
+    <div class="bubble"><div class="av" id="avatar"></div><div class="say" id="say"><b>Hi! What have you done so far today?</b><span class="note">Anything counts, even tiny things.</span></div></div>
+    <div class="box">
+      <textarea id="said" autofocus aria-label="What did you just do?" placeholder="I just…"></textarea>
+      <div class="boxrow">
+        <button class="mic" id="mic" aria-label="Talk instead of typing" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <span class="help">Talking is easier? Tap the microphone on your keyboard and just say it.</span>
+        <button class="send" id="send">Log it</button>
+      </div>
     </div>
-    <button class="link" id="typeToggle">Type instead</button>
+    <span class="note helpline" style="display:none;margin:0 6px">Talking is easier? Tap the microphone on your keyboard and just say it.</span>
+    <div class="result" id="result" aria-live="polite"></div>
+    <div id="picksWrap" hidden><p class="picks-h">Quick picks, tap to log again</p><div class="picks" id="picks"></div></div>
   </div>
-  <div class="foot"><div class="pet" id="heroPet"></div><span>Scroll for today's one thing and your pets</span></div>
+  <div class="foot">Scroll down for your pets</div>
 </section>
 
 <main class="band"><div class="wrap">
-  <section class="panel" id="todayCard">
-    <h2>Today's one thing</h2>
-    <div id="today"><p class="note">Log your first thing today and I'll suggest one small thing.</p></div>
+  <section>
+    <div class="carhead"><div><h2>My pets</h2><span class="note" id="carNote"></span></div><div class="navs"><button class="nav" id="prev" aria-label="Previous pet">‹</button><button class="nav" id="next" aria-label="Next pet">›</button></div></div>
+    <div class="car" id="car" tabindex="0" aria-label="Pet gallery"></div>
   </section>
 
   <div class="two">
@@ -129,17 +147,11 @@ input[type=text]{font:16px Nunito,sans-serif;min-height:44px;padding:0 12px;bord
       <button class="btn main" id="openBtn" disabled>Open a pet box</button>
     </section>
     <section class="panel">
-      <h2>My pets</h2>
-      <p class="note" style="margin:0 0 12px" id="shelfNote"></p>
-      <div class="shelf" id="shelf"></div>
+      <h2>What I've done</h2>
+      <div class="stats" id="stats"></div>
+      <div id="log"><p class="note">Loading your log…</p></div>
     </section>
   </div>
-
-  <section class="panel">
-    <h2>What I've done</h2>
-    <div class="stats" id="stats"></div>
-    <div id="log"><p class="note">Loading your log…</p></div>
-  </section>
 
   <section class="panel">
     <h2>Just for me</h2>
@@ -147,12 +159,12 @@ input[type=text]{font:16px Nunito,sans-serif;min-height:44px;padding:0 12px;bord
       <summary>About me (private)</summary>
       <p class="note" style="margin:0">Only you can read this. It goes along with the daily suggestion so it fits you: when your energy is best, how long a break you need, what helps, what to avoid.</p>
       <textarea id="about" placeholder="e.g. mornings are slow, I do best after lunch. I need a sit-down break every 20 minutes."></textarea>
-      <div class="row"><button class="btn" id="aboutSave">Save</button><span class="note" id="aboutNote"></span></div>
+      <div class="row" style="justify-content:flex-start"><button class="btn" id="aboutSave">Save</button><span class="note" id="aboutNote"></span></div>
     </details>
     <details>
       <summary>Real-world treats (optional)</summary>
       <p class="note" style="margin:0">About one pet box in six also holds one of these.</p>
-      <div class="row"><input type="text" id="treatIn" placeholder="e.g. fancy tea, 10 minutes of a game"><button class="btn" id="treatAdd">Add</button></div>
+      <div class="row" style="justify-content:flex-start"><input type="text" id="treatIn" placeholder="e.g. fancy tea, 10 minutes of a game"><button class="btn" id="treatAdd">Add</button></div>
       <div class="chips" id="treats"></div>
     </details>
   </section>
@@ -162,95 +174,183 @@ input[type=text]{font:16px Nunito,sans-serif;min-height:44px;padding:0 12px;bord
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const shade = (h, f) => '#' + [1,3,5].map(k => Math.min(255, Math.round(parseInt(h.slice(k,k+2),16)*f)).toString(16).padStart(2,'0')).join('');
+const hx = h => [1,3,5].map(k => parseInt(h.slice(k,k+2),16));
+const toHex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2,'0')).join('');
+const shade = (h, f) => toHex(hx(h).map(v => v * f));
+const tint = (h, f) => toHex(hx(h).map(v => v + (255 - v) * f));
 const BOX_COST = 5;
 
+// species: index order is stored in saved pets, so only ever append
 const PETS = [
-  { n:'Kitten', c:'#f4a259', ears:'cat', tail:'cat', nose:'cat' },
-  { n:'Puppy', c:'#d9a066', ears:'dog', tail:'cat', nose:'dog' },
-  { n:'Bunny', c:'#ece6f2', ears:'bunny', tail:'puff', nose:'cat' },
-  { n:'Hamster', c:'#f2c38b', ears:'round', nose:'cat', chub:1 },
-  { n:'Duckling', c:'#ffd84a', nose:'beak', x:['tuft'] },
-  { n:'Goldfish', c:'#ff8a3d', tail:'fish', x:['fins'], nofeet:1 },
-  { n:'Frog', c:'#7ccf6b', x:['eyebumps'], nose:'frog' },
-  { n:'Budgie', c:'#66c7e8', nose:'beak', x:['wings'] },
-  { n:'Hedgehog', c:'#b08463', x:['spikes'], nose:'dog', ears:'round' },
-  { n:'Turtle', c:'#9bd67f', c2:'#4f9a5a', x:['shell'] },
-  { n:'Axolotl', c:'#ffb3c8', c2:'#ff6f9a', x:['gills'], tail:'fish' },
-  { n:'Fox kit', c:'#f07b3f', ears:'fox', tail:'fluffy', nose:'dog' },
-  { n:'Baby dragon', c:'#5fbf9f', c2:'#2f8f73', x:['batwings','horns'], tail:'dragon' },
-  { n:'Unicorn foal', c:'#f6f0ff', x:['mane','horn'], ears:'cat' },
-  { n:'Jackalope', c:'#c9a27e', ears:'bunny', x:['antlers'], tail:'puff', nose:'cat' },
-  { n:'Griffin chick', c:'#e8c26a', c2:'#b98a2e', ears:'cat', nose:'beak', x:['wings'], tail:'cat' },
-  { n:'Winged kitten', c:'#b8a6ff', c2:'#ffffff', ears:'cat', tail:'cat', nose:'cat', x:['wings'] },
-  { n:'Tiny kraken', c:'#b36bd6', x:['tentacles'], nofeet:1 },
-  { n:'Pocket phoenix', c:'#ff6a3d', c2:'#ffb02e', nose:'beak', x:['wings','crest'], tail:'fish' },
-  { n:'Moon bunny', c:'#cfd8ff', ears:'bunny', tail:'puff', nose:'cat', x:['moon'] }
+  { n:'Kitten', cs:['#f4a259','#9aa3b5','#3b3540','#f3e3c8'], ears:'cat', tail:'cat', nose:'cat', r:'c' },
+  { n:'Puppy', cs:['#d9a066','#f5f1ea','#7a5236','#e8c07a'], ears:'dog', tail:'cat', nose:'dog', r:'c' },
+  { n:'Bunny', cs:['#ece6f2','#b8906b','#a9a3b3','#f2d6c4'], ears:'bunny', tail:'puff', nose:'cat', r:'c' },
+  { n:'Hamster', cs:['#f2c38b','#e9e1d4','#c99a6b'], ears:'round', nose:'cat', shape:'chub', r:'c' },
+  { n:'Duckling', cs:['#ffd84a','#fff1a8'], nose:'beak', x:['tuft'], shape:'tall', r:'c' },
+  { n:'Goldfish', cs:['#ff8a3d','#ffd166','#ff5d73'], tail:'fish', x:['fins'], nofeet:1, shape:'wide', r:'c' },
+  { n:'Frog', cs:['#7ccf6b','#4fc3a1','#a3d977'], x:['eyebumps'], nose:'frog', shape:'wide', r:'c' },
+  { n:'Budgie', cs:['#66c7e8','#8ee06e','#fff07a'], nose:'beak', x:['wings'], shape:'tall', r:'c' },
+  { n:'Hedgehog', cs:['#b08463','#d9b48f'], x:['spikes'], nose:'dog', ears:'round', r:'u' },
+  { n:'Turtle', cs:['#9bd67f','#c4e38a'], c2:'#4f9a5a', x:['shell'], shape:'wide', r:'u' },
+  { n:'Axolotl', cs:['#ffb3c8','#c9b7ff','#f6efe9'], c2:'#ff6f9a', x:['gills'], tail:'fish', r:'u' },
+  { n:'Fox kit', cs:['#f07b3f','#e8e1d8','#6b6f80'], ears:'fox', tail:'fluffy', nose:'dog', r:'u' },
+  { n:'Baby dragon', cs:['#5fbf9f','#9b7bff','#ff8fab'], x:['batwings','horns'], tail:'dragon', r:'r' },
+  { n:'Unicorn foal', cs:['#f6f0ff','#ffe9f3'], x:['mane','horn'], ears:'cat', r:'r' },
+  { n:'Jackalope', cs:['#c9a27e','#e0cdb5'], ears:'bunny', x:['antlers'], tail:'puff', nose:'cat', r:'r' },
+  { n:'Griffin chick', cs:['#e8c26a'], c2:'#b98a2e', ears:'cat', nose:'beak', x:['wings'], tail:'cat', r:'r' },
+  { n:'Winged kitten', cs:['#b8a6ff','#ffc6e0'], c2:'#ffffff', ears:'cat', tail:'cat', nose:'cat', x:['wings'], r:'r' },
+  { n:'Tiny kraken', cs:['#b36bd6','#5aa9e6','#ff7f6e'], x:['tentacles'], nofeet:1, r:'r' },
+  { n:'Pocket phoenix', cs:['#ff6a3d'], c2:'#ffb02e', nose:'beak', x:['wings','crest'], tail:'fish', shape:'tall', r:'s' },
+  { n:'Moon bunny', cs:['#cfd8ff'], ears:'bunny', tail:'puff', nose:'cat', x:['moon'], r:'s' },
+  { n:'Piglet', cs:['#ffc2cf','#f3d9c9'], ears:'round', nose:'snout', tail:'curly', shape:'chub', r:'c' },
+  { n:'Lamb', cs:['#f7f3ea','#4a4450'], ears:'dog', x:['fluff'], r:'c' },
+  { n:'Mouse', cs:['#c7c0cf','#e8dccb'], ears:'big', tail:'thin', nose:'cat', r:'c' },
+  { n:'Owlet', cs:['#a7856a','#c9c2d6'], x:['tufts','wings'], nose:'beak', shape:'tall', eyes:'big', r:'u' },
+  { n:'Penguin chick', cs:['#4a5568','#7c8aa0'], x:['face','wings'], nose:'beak', shape:'tall', r:'u' },
+  { n:'Kitsune kit', cs:['#f7f3ea','#f07b3f'], ears:'fox', tail:'tails3', nose:'dog', r:'r' },
+  { n:'Pegasus foal', cs:['#ffffff','#e3d9ff'], x:['mane','wings'], ears:'cat', r:'r' },
+  { n:'Cloud sheep', cs:['#eef3ff','#ffe1f0'], ears:'dog', x:['fluff'], r:'r' },
+  { n:'Tiny yeti', cs:['#f2f6ff'], x:['fluff','horns'], nose:'dog', r:'r' },
+  { n:'Comet kitten', cs:['#2d2a4a'], ears:'cat', tail:'cat', nose:'cat', pat:'stars', r:'s' }
 ];
-const RARITY = i => i < 8 ? ['common',10] : i < 12 ? ['uncommon',5] : i < 18 ? ['rare',2] : ['secret',.7];
+const RAR = { c:['common',10], u:['uncommon',5], r:['rare',2], s:['secret',.7] };
+const NAMES = 'Biscuit Mochi Pickle Bean Clover Noodle Waffles Pip Juniper Tofu Pebble Maple Sprout Button Olive Peanut Fig Nugget Pudding Toast Kiwi Basil Sunny Dumpling Ziggy Lulu Momo Bao Poppy Taco Gus Hazel Rolo Miso Pumpkin Bramble Clementine Cocoa Doodle Fern Gizmo Honey Jellybean Lentil Mango Nimbus Oats Pesto Quill Ripple Tater Umi Velvet Wobble Yuzu Ziti Sesame Marble Puddle Crumpet'.split(' ');
+const PATS = ['none','none','spots','stripes','patch','belly','freckles','hearts','socks'];
+const ACCS = ['none','none','none','bow','bandana','flowers','leaf','bell','glasses','star'];
+const EYES = ['round','round','happy','sparkle','sleepy'];
 
-function petSvg(i) {
-  const p = PETS[i], c = p.c, c2 = p.c2 || shade(c, .78), dk = shade(c, .62), x = p.x || [];
+const rng = seed => { let s = seed % 2147483647 || 7; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+const hash = str => { let h = 2166136261; for (const ch of String(str)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return Math.abs(h); };
+function makeLook(species, r) {
+  const sp = PETS[species];
+  return { pal: Math.floor(r() * sp.cs.length), pat: sp.pat || PATS[Math.floor(r() * PATS.length)], acc: ACCS[Math.floor(r() * ACCS.length)], eyes: sp.eyes || EYES[Math.floor(r() * EYES.length)], shiny: r() < .06, name: NAMES[Math.floor(r() * NAMES.length)] };
+}
+function lookOf(p) {
+  const d = makeLook(p.species, rng(hash(p.id || 'x'))), l = p.look && typeof p.look === 'object' ? p.look : {};
+  return { pal: Number.isInteger(l.pal) && l.pal >= 0 ? l.pal : d.pal, pat: typeof l.pat === 'string' ? l.pat : d.pat, acc: typeof l.acc === 'string' ? l.acc : d.acc, eyes: typeof l.eyes === 'string' ? l.eyes : d.eyes, shiny: typeof l.shiny === 'boolean' ? l.shiny : d.shiny, name: typeof l.name === 'string' && l.name ? l.name.slice(0, 30) : d.name };
+}
+
+let uidN = 0;
+function petSvg(species, look) {
+  const p = PETS[species], L = look || { pal:0, pat:'none', acc:'none', eyes:'round' }, u = 'p' + (uidN++);
+  const c = p.cs[L.pal % p.cs.length], c2 = p.c2 || shade(c, .78), dk = shade(c, .62), x = p.x || [];
+  const dark = hx(c).reduce((a, b) => a + b) < 300, ink = dark ? '#ffffff' : '#1f1a2b';
   const pair = s => s + `<g transform="matrix(-1 0 0 1 100 0)">${s}</g>`;
-  const rx = p.chub ? 31 : 28, back = [], front = [];
+  const rx = p.shape === 'chub' ? 31 : p.shape === 'wide' ? 33 : p.shape === 'tall' ? 25 : 28;
+  const ry = p.shape === 'wide' ? 21 : p.shape === 'tall' ? 27 : 24;
+  const back = [], front = [], deco = [];
   const ears = {
     cat: pair(`<path d="M31 50 L34 29 L47 43Z" fill="${c}" stroke="${dk}" stroke-width="1.5"/><path d="M34 46 L36 34 L43 43Z" fill="#ff9fb4"/>`),
     fox: pair(`<path d="M29 52 L29 22 L48 42Z" fill="${c}" stroke="${dk}" stroke-width="1.5"/><path d="M32 46 L32 30 L43 42Z" fill="#fff3e6"/>`),
     bunny: pair(`<ellipse cx="39" cy="28" rx="7" ry="19" transform="rotate(-10 39 28)" fill="${c}" stroke="${dk}" stroke-width="1.5"/><ellipse cx="39" cy="30" rx="3.5" ry="13" transform="rotate(-10 39 30)" fill="#ffb3c4"/>`),
-    round: pair(`<circle cx="33" cy="45" r="8" fill="${c}" stroke="${dk}" stroke-width="1.5"/><circle cx="33" cy="45" r="4" fill="#ffb3c4"/>`)
+    round: pair(`<circle cx="33" cy="45" r="8" fill="${c}" stroke="${dk}" stroke-width="1.5"/><circle cx="33" cy="45" r="4" fill="#ffb3c4"/>`),
+    big: pair(`<circle cx="29" cy="42" r="13" fill="${c}" stroke="${dk}" stroke-width="1.5"/><circle cx="29" cy="42" r="8" fill="#ffb3c4"/>`)
   };
   const tails = {
     cat: `<path d="M74 80 q20 -2 16 -22 q-2 -8 4 -12" stroke="${dk}" stroke-width="7" fill="none" stroke-linecap="round"/>`,
     fluffy: `<ellipse cx="82" cy="70" rx="11" ry="19" transform="rotate(35 82 70)" fill="${c}" stroke="${dk}" stroke-width="1.5"/><ellipse cx="89" cy="58" rx="5" ry="6" fill="#fff3e6"/>`,
+    tails3: [20, 45, 70].map(a => `<ellipse cx="82" cy="66" rx="8" ry="18" transform="rotate(${a} 72 80)" fill="${c}" stroke="${dk}" stroke-width="1.5"/>`).join('') + `<circle cx="93" cy="52" r="4" fill="#fff3e6"/>`,
     puff: `<circle cx="78" cy="80" r="7" fill="#ffffff" stroke="${dk}" stroke-width="1.2"/>`,
     fish: `<path d="M74 66 L95 50 L91 66 L95 82Z" fill="${c2}" stroke="${dk}" stroke-width="1.2"/>`,
-    dragon: `<path d="M72 82 q18 2 18 -16" stroke="${c}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M84 66 l6 -10 l4 12z" fill="${c2}"/>`
+    dragon: `<path d="M72 82 q18 2 18 -16" stroke="${c}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M84 66 l6 -10 l4 12z" fill="${c2}"/>`,
+    curly: `<path d="M76 74 q10 -4 8 4 q-2 6 -6 2 q-2 -4 4 -6" stroke="${dk}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    thin: `<path d="M74 82 q18 4 20 -10 q1 -8 -4 -10" stroke="#e8a0b0" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
   };
-  if (p.ears === 'dog') front.push(pair(`<ellipse cx="26" cy="58" rx="7" ry="14" transform="rotate(18 26 58)" fill="${dk}"/>`));
+  if (p.ears === 'dog') front.push(pair(`<ellipse cx="${50 - rx + 2}" cy="58" rx="7" ry="14" transform="rotate(18 ${50 - rx + 2} 58)" fill="${dk}"/>`));
   else if (p.ears) back.push(ears[p.ears]);
   if (p.tail) back.push(tails[p.tail]);
-  if (x.includes('wings')) back.push(pair(`<ellipse cx="20" cy="62" rx="9" ry="16" transform="rotate(-35 20 62)" fill="${c2}" stroke="${dk}" stroke-width="1.2"/><path d="M16 58 q6 4 8 10" stroke="${dk}" stroke-width="1" fill="none"/>`));
+  if (x.includes('wings')) back.push(pair(`<ellipse cx="${50 - rx - 6}" cy="62" rx="9" ry="16" transform="rotate(-35 ${50 - rx - 6} 62)" fill="${c2}" stroke="${dk}" stroke-width="1.2"/><path d="M${50 - rx - 10} 58 q6 4 8 10" stroke="${dk}" stroke-width="1" fill="none"/>`));
   if (x.includes('batwings')) back.push(pair(`<path d="M30 58 L6 42 L11 56 L4 62 L15 64 L10 72 L30 72Z" fill="${c2}" stroke="${dk}" stroke-width="1.2"/>`));
-  if (x.includes('spikes')) { let s = ''; for (let a = 195; a <= 345; a += 15) { const r = a * Math.PI / 180, cx = 50 + Math.cos(r) * 27, cy = 64 + Math.sin(r) * 23, ox = 50 + Math.cos(r) * 38, oy = 64 + Math.sin(r) * 33, px = -Math.sin(r) * 6, py = Math.cos(r) * 6; s += `<path d="M${cx-px} ${cy-py} L${ox} ${oy} L${cx+px} ${cy+py}Z" fill="${shade(c,.55)}"/>`; } back.push(s); }
-  if (x.includes('shell')) back.push(`<ellipse cx="50" cy="58" rx="34" ry="29" fill="${c2}" stroke="${shade(c2,.7)}" stroke-width="2"/><path d="M50 30 v14 M30 44 l10 8 M70 44 l-10 8" stroke="${shade(c2,.7)}" stroke-width="2"/>`);
+  if (x.includes('spikes')) { let s = ''; for (let a = 195; a <= 345; a += 15) { const t = a * Math.PI / 180, cx = 50 + Math.cos(t) * 27, cy = 65 + Math.sin(t) * 23, ox = 50 + Math.cos(t) * 38, oy = 65 + Math.sin(t) * 33, px = -Math.sin(t) * 6, py = Math.cos(t) * 6; s += `<path d="M${cx-px} ${cy-py} L${ox} ${oy} L${cx+px} ${cy+py}Z" fill="${shade(c,.55)}"/>`; } back.push(s); }
+  if (x.includes('fluff')) { let s = ''; for (let a = 180; a <= 360; a += 22.5) { const t = a * Math.PI / 180; s += `<circle cx="${50 + Math.cos(t) * (rx - 1)}" cy="${65 + Math.sin(t) * (ry - 1)}" r="8" fill="${c}" stroke="${dk}" stroke-width="1.2"/>`; } back.push(s); front.push(`<circle cx="44" cy="${65 - ry + 4}" r="6" fill="${c}"/><circle cx="50" cy="${65 - ry + 2}" r="7" fill="${c}"/><circle cx="56" cy="${65 - ry + 4}" r="6" fill="${c}"/>`); }
+  if (x.includes('shell')) back.push(`<ellipse cx="50" cy="60" rx="38" ry="28" fill="${c2}" stroke="${shade(c2,.7)}" stroke-width="2"/><path d="M50 32 v14 M26 48 l12 6 M74 48 l-12 6" stroke="${shade(c2,.7)}" stroke-width="2"/>`);
   if (x.includes('gills')) back.push(pair(`<path d="M28 54 l-12 -6 M27 60 l-14 0 M28 66 l-12 6" stroke="${c2}" stroke-width="4.5" stroke-linecap="round"/>`));
   if (x.includes('antlers')) back.push(pair(`<path d="M40 36 L35 16 M36 24 L28 20 M38 30 L45 23" stroke="#8a6a4a" stroke-width="3" stroke-linecap="round" fill="none"/>`));
+  if (x.includes('tufts')) back.push(pair(`<path d="M32 46 L30 30 L42 42Z" fill="${dk}"/>`));
   if (x.includes('mane')) back.push(`<path d="M34 46 q8 -16 26 -8 q-6 2 -6 8 q-10 -6 -20 0z" fill="#ff9fd1"/><path d="M40 42 q8 -10 20 -4" stroke="#8fd3ff" stroke-width="4" fill="none" stroke-linecap="round"/>`);
-  if (x.includes('eyebumps')) front.push(pair(`<circle cx="38" cy="45" r="9" fill="${c}" stroke="${dk}" stroke-width="1.5"/><circle cx="38" cy="45" r="4" fill="#1f1a2b"/><circle cx="39.5" cy="43.5" r="1.4" fill="#fff"/>`));
+  if (x.includes('face')) front.push(`<path d="M50 54 q-6 -6 -12 -2 q-8 6 -4 16 q4 10 16 10 q12 0 16 -10 q4 -10 -4 -16 q-6 -4 -12 2z" fill="#ffffff"/>`);
+  if (x.includes('eyebumps')) front.push(pair(`<circle cx="38" cy="${65 - ry + 2}" r="9" fill="${c}" stroke="${dk}" stroke-width="1.5"/><circle cx="38" cy="${65 - ry + 2}" r="4" fill="#1f1a2b"/><circle cx="39.5" cy="${65 - ry + .5}" r="1.4" fill="#fff"/>`));
   if (x.includes('horn')) front.push(`<path d="M46 42 L50 18 L54 42Z" fill="#ffd84a" stroke="#d9a400" stroke-width="1"/><path d="M47.5 34 l5 -2 M48.5 27 l3 -1.5" stroke="#d9a400" stroke-width="1.2"/>`);
-  if (x.includes('horns')) front.push(pair(`<path d="M37 44 L34 31 L44 41Z" fill="#f6e7b0" stroke="#c9b26a" stroke-width="1"/>`));
-  if (x.includes('crest')) front.push(`<path d="M50 42 q-9 -12 -1 -24 q3 8 6 10 q2 -6 0 -11 q10 12 -5 25z" fill="${c2}"/>`);
-  if (x.includes('tuft')) front.push(`<path d="M48 42 q0 -8 -4 -10 M52 42 q2 -8 6 -9" stroke="${dk}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`);
-  if (x.includes('fins')) front.push(pair(`<path d="M26 70 L14 80 L28 80Z" fill="${c2}" stroke="${dk}" stroke-width="1"/>`));
+  if (x.includes('horns')) front.push(pair(`<path d="M37 ${65 - ry + 3} L34 ${65 - ry - 10} L44 ${65 - ry + 1}Z" fill="#f6e7b0" stroke="#c9b26a" stroke-width="1"/>`));
+  if (x.includes('crest')) front.push(`<path d="M50 ${65 - ry + 4} q-9 -12 -1 -24 q3 8 6 10 q2 -6 0 -11 q10 12 -5 25z" fill="${c2}"/>`);
+  if (x.includes('tuft')) front.push(`<path d="M48 ${65 - ry + 2} q0 -8 -4 -10 M52 ${65 - ry + 2} q2 -8 6 -9" stroke="${dk}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`);
+  if (x.includes('fins')) front.push(pair(`<path d="M24 72 L12 82 L28 82Z" fill="${c2}" stroke="${dk}" stroke-width="1"/>`));
   if (x.includes('moon')) front.push(`<path d="M50 46 a5 5 0 1 0 5 6 a4 4 0 1 1 -5 -6z" fill="#ffe27a"/>`);
-  if (x.includes('tentacles')) front.push([30,42,58,70].map((tx, k) => `<path d="M${tx} 82 q${k % 2 ? 6 : -6} 8 0 13" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round"/>`).join(''));
-  const eyes = x.includes('eyebumps') ? '' : `<circle cx="42" cy="61" r="3.4" fill="#1f1a2b"/><circle cx="58" cy="61" r="3.4" fill="#1f1a2b"/><circle cx="43.2" cy="59.8" r="1.2" fill="#fff"/><circle cx="59.2" cy="59.8" r="1.2" fill="#fff"/>`;
-  const noses = {
-    cat: `<path d="M48 66 h4 l-2 2.5z" fill="#ff7a95"/><path d="M50 68.5 q-2 3 -5 2 M50 68.5 q2 3 5 2" stroke="#1f1a2b" stroke-width="1.4" fill="none" stroke-linecap="round"/>`,
-    dog: `<ellipse cx="50" cy="67" rx="3.6" ry="2.6" fill="#1f1a2b"/><path d="M50 69.5 q-2 3 -5 2 M50 69.5 q2 3 5 2" stroke="#1f1a2b" stroke-width="1.4" fill="none" stroke-linecap="round"/>`,
-    beak: `<path d="M45 66 L55 66 L50 72Z" fill="#ff9f1c" stroke="#d97a00" stroke-width="1"/>`,
-    frog: `<path d="M38 68 q12 9 24 0" stroke="#1f1a2b" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
+  if (x.includes('tentacles')) front.push([30,42,58,70].map((tx, k) => `<path d="M${tx} 84 q${k % 2 ? 6 : -6} 7 0 11" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round"/>`).join(''));
+  // pattern, clipped to the body
+  const r = rng(hash(u + c)), pats = {
+    spots: [0,1,2,3].map(() => `<circle cx="${30 + r() * 40}" cy="${50 + r() * 30}" r="${3 + r() * 4}" fill="${shade(c,.8)}"/>`).join(''),
+    stripes: `<path d="M38 ${65 - ry} q2 8 0 12 M50 ${65 - ry - 2} v13 M62 ${65 - ry} q-2 8 0 12" stroke="${shade(c,.72)}" stroke-width="3.5" stroke-linecap="round" fill="none"/>`,
+    patch: `<ellipse cx="59" cy="60" rx="10" ry="8" fill="${dark ? tint(c,.5) : shade(c,.75)}"/>`,
+    belly: `<ellipse cx="50" cy="${65 + ry - 8}" rx="${rx - 9}" ry="14" fill="${tint(c,.75)}"/>`,
+    freckles: `<g fill="${shade(c,.65)}"><circle cx="35" cy="66" r="1"/><circle cx="38" cy="69" r="1"/><circle cx="34" cy="70" r="1"/><circle cx="65" cy="66" r="1"/><circle cx="62" cy="69" r="1"/><circle cx="66" cy="70" r="1"/></g>`,
+    hearts: [[34,78],[64,52],[60,80]].map(([hx2, hy]) => `<path d="M${hx2} ${hy} c-2 -3 -6 -1 -4 2 l4 4 l4 -4 c2 -3 -2 -5 -4 -2z" fill="#ff8fab" opacity=".8"/>`).join(''),
+    stars: [[34,52],[66,58],[42,82],[62,80],[56,46]].map(([sx, sy]) => `<path d="M${sx} ${sy - 3} l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1z" fill="#ffe27a"/>`).join('')
   };
-  const feet = p.nofeet ? '' : `<ellipse cx="38" cy="87" rx="7" ry="4" fill="${dk}"/><ellipse cx="62" cy="87" rx="7" ry="4" fill="${dk}"/>`;
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="92" rx="30" ry="4.5" fill="#000" opacity=".12"/>${back.join('')}${feet}
-    <ellipse cx="50" cy="65" rx="${rx}" ry="24" fill="${c}" stroke="${dk}" stroke-width="1.5"/>
-    <ellipse cx="50" cy="73" rx="${rx - 12}" ry="13" fill="#ffffff" opacity=".35"/>
-    <path d="M${50 - rx + 7} 58 q4 -12 14 -15" stroke="#fff" stroke-opacity=".6" stroke-width="3" fill="none" stroke-linecap="round"/>
-    ${front.join('')}${eyes}<circle cx="37" cy="67" r="3.2" fill="#ff6f91" opacity=".4"/><circle cx="63" cy="67" r="3.2" fill="#ff6f91" opacity=".4"/>${noses[p.nose] || `<path d="M47 67 q3 3 6 0" stroke="#1f1a2b" stroke-width="1.6" fill="none" stroke-linecap="round"/>`}</svg>`;
+  const pattern = pats[L.pat] ? `<g clip-path="url(#${u}c)">${pats[L.pat]}</g>` : '';
+  const sockC = L.pat === 'socks' ? '#ffffff' : dk;
+  const feet = p.nofeet ? '' : `<ellipse cx="38" cy="${65 + ry - 2}" rx="7" ry="4" fill="${sockC}" stroke="${dk}" stroke-width="1"/><ellipse cx="62" cy="${65 + ry - 2}" rx="7" ry="4" fill="${sockC}" stroke="${dk}" stroke-width="1"/>`;
+  const ey = 61, eyeSets = {
+    round: `<circle cx="42" cy="${ey}" r="3.4" fill="#1f1a2b"/><circle cx="58" cy="${ey}" r="3.4" fill="#1f1a2b"/><circle cx="43.2" cy="${ey - 1.2}" r="1.2" fill="#fff"/><circle cx="59.2" cy="${ey - 1.2}" r="1.2" fill="#fff"/>`,
+    big: `<circle cx="41" cy="${ey}" r="7" fill="#fff" stroke="${dk}" stroke-width="1.5"/><circle cx="59" cy="${ey}" r="7" fill="#fff" stroke="${dk}" stroke-width="1.5"/><circle cx="41.5" cy="${ey}" r="4" fill="#1f1a2b"/><circle cx="58.5" cy="${ey}" r="4" fill="#1f1a2b"/><circle cx="43" cy="${ey - 1.5}" r="1.4" fill="#fff"/><circle cx="60" cy="${ey - 1.5}" r="1.4" fill="#fff"/>`,
+    happy: `<path d="M38.5 ${ey + 1} q3.5 -5 7 0 M54.5 ${ey + 1} q3.5 -5 7 0" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    sparkle: `<circle cx="42" cy="${ey}" r="4.6" fill="#1f1a2b"/><circle cx="58" cy="${ey}" r="4.6" fill="#1f1a2b"/><circle cx="43.6" cy="${ey - 1.6}" r="1.7" fill="#fff"/><circle cx="59.6" cy="${ey - 1.6}" r="1.7" fill="#fff"/><circle cx="40.6" cy="${ey + 1.8}" r=".9" fill="#fff"/><circle cx="56.6" cy="${ey + 1.8}" r=".9" fill="#fff"/>`,
+    sleepy: `<path d="M38.5 ${ey} q3.5 3 7 0 M54.5 ${ey} q3.5 3 7 0" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`
+  };
+  const eyes = x.includes('eyebumps') ? '' : (eyeSets[L.eyes] || eyeSets.round);
+  const noses = {
+    cat: `<path d="M48 66 h4 l-2 2.5z" fill="#ff7a95"/><path d="M50 68.5 q-2 3 -5 2 M50 68.5 q2 3 5 2" stroke="${ink}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`,
+    dog: `<ellipse cx="50" cy="67" rx="3.6" ry="2.6" fill="#1f1a2b"/><path d="M50 69.5 q-2 3 -5 2 M50 69.5 q2 3 5 2" stroke="${ink}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`,
+    beak: `<path d="M45 66 L55 66 L50 72Z" fill="#ff9f1c" stroke="#d97a00" stroke-width="1"/>`,
+    frog: `<path d="M38 68 q12 9 24 0" stroke="${ink}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+    snout: `<ellipse cx="50" cy="68" rx="7" ry="5" fill="${shade(c,.85)}" stroke="${dk}" stroke-width="1"/><circle cx="47.5" cy="68" r="1.3" fill="${dk}"/><circle cx="52.5" cy="68" r="1.3" fill="${dk}"/>`
+  };
+  const accs = {
+    bow: `<g transform="translate(66 ${65 - ry + 6}) rotate(15)"><path d="M0 0 l-9 -6 v12z M0 0 l9 -6 v12z" fill="#ff6f91"/><circle r="2.6" fill="#e0436e"/></g>`,
+    bandana: `<path d="M37 ${65 + ry - 13} L63 ${65 + ry - 13} L50 ${65 + ry - 2}Z" fill="#ff5a3c"/><circle cx="44" cy="${65 + ry - 10}" r="1" fill="#fff"/><circle cx="54" cy="${65 + ry - 9}" r="1" fill="#fff"/>`,
+    flowers: [-2,-1,0,1,2].map(k => { const fx = 50 + k * 8, fy = 65 - ry + 3 + Math.abs(k) * 2.4; return `<circle cx="${fx}" cy="${fy}" r="3.4" fill="${['#ff8fab','#ffd84a','#ffffff','#a68cff','#7fd18b'][k + 2]}"/><circle cx="${fx}" cy="${fy}" r="1.2" fill="#f59e0b"/>`; }).join(''),
+    leaf: `<path d="M50 ${65 - ry + 1} q0 -7 3 -10" stroke="#3f8f4a" stroke-width="1.6" fill="none"/><path d="M53 ${65 - ry - 9} q8 -4 10 2 q-6 4 -10 -2z" fill="#5cbf6a"/>`,
+    bell: `<path d="M40 ${65 + ry - 12} q10 4 20 0" stroke="#e53e3e" stroke-width="3" fill="none"/><circle cx="50" cy="${65 + ry - 8}" r="3.6" fill="#ffd54a" stroke="#c99700" stroke-width="1"/>`,
+    glasses: `<g fill="none" stroke="${dark ? '#ffffff' : '#3b3540'}" stroke-width="1.6"><circle cx="42" cy="61" r="6.4"/><circle cx="58" cy="61" r="6.4"/><path d="M48.4 61 h3.2"/></g>`,
+    star: `<path d="M${50 - rx + 10} ${65 - ry + 6} l2 4 4 1 -3 3 1 4 -4 -2 -4 2 1 -4 -3 -3 4 -1z" fill="#ffd84a" stroke="#c99700" stroke-width=".8"/>`
+  };
+  if (L.shiny) deco.push([[14,30,1],[86,24,.8],[90,62,.7],[10,70,.6]].map(([sx, sy, s]) => `<path transform="translate(${sx} ${sy}) scale(${s})" d="M0 -7 q1 6 7 7 q-6 1 -7 7 q-1 -6 -7 -7 q6 -1 7 -7z" fill="#ffd84a"/>`).join(''));
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="${u}g" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="${tint(c,.35)}"/><stop offset=".6" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,.86)}"/></radialGradient><clipPath id="${u}c"><ellipse cx="50" cy="65" rx="${rx}" ry="${ry}"/></clipPath></defs>
+    <g transform="translate(0 ${24 - ry})"><ellipse cx="50" cy="${65 + ry + 3}" rx="${rx + 2}" ry="4" fill="#000" opacity=".12"/>${back.join('')}${feet}
+    <ellipse cx="50" cy="65" rx="${rx}" ry="${ry}" fill="url(#${u}g)" stroke="${L.shiny ? '#e0b000' : dk}" stroke-width="${L.shiny ? 2.4 : 1.5}"/>${pattern}
+    <path d="M${50 - rx + 7} ${65 - ry / 3} q4 -12 14 -15" stroke="#fff" stroke-opacity=".6" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${front.join('')}${eyes}<circle cx="36" cy="67" r="3.2" fill="#ff6f91" opacity=".4"/><circle cx="64" cy="67" r="3.2" fill="#ff6f91" opacity=".4"/>${noses[p.nose] || `<path d="M47 67 q3 3 6 0" stroke="${ink}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`}${accs[L.acc] || ''}</g>${deco.join('')}</svg>`;
 }
 
-function boxSvg(item) {
-  const inner = item == null ? '' : `<g class="pop"><svg x="50" y="6" width="160" height="160" viewBox="0 0 100 100">${petSvg(item).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g>`;
-  return `<svg viewBox="0 0 260 260" aria-hidden="true"><ellipse cx="130" cy="236" rx="96" ry="10" fill="#000" opacity=".12"/>${inner}
+function boxSvg(species, look) {
+  const inner = species == null ? '' : `<g class="pop"><svg x="40" y="30" width="180" height="180" viewBox="0 0 100 100">${petSvg(species, look).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g>`;
+  return `<svg viewBox="0 0 260 260" aria-hidden="true"><ellipse cx="130" cy="236" rx="96" ry="10" fill="#000" opacity=".12"/>
     <path d="M50 110 h160 v112 a10 10 0 0 1 -10 10 h-140 a10 10 0 0 1 -10 -10z" fill="#ffffff"/><path d="M130 110 h80 v112 a10 10 0 0 1 -10 10 h-70z" fill="#f1e8f3"/>
     <rect x="118" y="110" width="24" height="122" fill="#ff5a3c"/><text x="90" y="186" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="46" font-weight="600" fill="#0d6f6c">?</text>
     <g class="lid"><rect x="40" y="86" width="180" height="30" rx="8" fill="#ffffff"/><rect x="130" y="86" width="90" height="30" rx="8" fill="#efe4f1"/><rect x="118" y="86" width="24" height="30" fill="#ff5a3c"/>
-    <path d="M130 86 q-34 -34 -44 -8 q8 14 44 8z M130 86 q34 -34 44 -8 q-8 14 -44 8z" fill="#ff5a3c"/><circle cx="130" cy="84" r="7" fill="#c63d24"/></g></svg>`;
+    <path d="M130 86 q-34 -34 -44 -8 q8 14 44 8z M130 86 q34 -34 44 -8 q-8 14 -44 8z" fill="#ff5a3c"/><circle cx="130" cy="84" r="7" fill="#c63d24"/></g>${inner}</svg>`;
 }
 
-let col = null, sample = null, dict = null, starterChecked = false;
+// sticker: transparent PNG with a white die-cut edge
+async function stickerBlob(species, look) {
+  const svg = petSvg(species, look).replace('viewBox="0 0 100 100"', 'viewBox="0 0 100 100" width="520" height="520"');
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const S = 640, pad = 60, cv = document.createElement('canvas'); cv.width = cv.height = S;
+    const g = cv.getContext('2d');
+    const sil = document.createElement('canvas'); sil.width = sil.height = S;
+    const sg = sil.getContext('2d'); sg.drawImage(img, pad, pad, 520, 520); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#ffffff'; sg.fillRect(0, 0, S, S);
+    g.shadowColor = 'rgba(0,0,0,.18)'; g.shadowBlur = 12;
+    for (let a = 0; a < 24; a++) { const t = a / 24 * Math.PI * 2; g.drawImage(sil, Math.cos(t) * 14, Math.sin(t) * 14); }
+    g.shadowColor = 'transparent'; g.drawImage(img, pad, pad, 520, 520);
+    return await new Promise(ok => cv.toBlob(ok, 'image/png'));
+  } finally { URL.revokeObjectURL(url); }
+}
+
+let col = null, sample = null, dict = null, downloads = null, starterChecked = false;
 let entries = [], pets = [], state = { treats: [], about: '', tip: null, starterGiven: false };
-let lastAdded = [], stQueue = Promise.resolve(), tipBusy = false;
+let lastAdded = [], stQueue = Promise.resolve(), tipBusy = false, revealPet = null;
 const now = () => new Date();
 const dayId = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 const fmtTime = d => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -259,6 +359,7 @@ const points = () => entries.reduce((a, e) => a + (Number(e.points) || 0), 0);
 const boxPets = () => pets.filter(p => p.source === 'box').length;
 const available = () => Math.max(0, Math.floor(points() / BOX_COST) - boxPets());
 const spare = () => Math.max(0, points() - boxPets() * BOX_COST);
+const newestPet = () => [...pets].sort((a, b) => b.at - a.at)[0];
 
 function saveState(patch) {
   state = { ...state, ...patch };
@@ -268,10 +369,31 @@ function saveState(patch) {
   stQueue = stQueue.then(() => col.doc('state').set(body)).catch(() => {});
 }
 
+function recents() {
+  const m = new Map();
+  for (const e of entries) { const k = e.what.toLowerCase(); const v = m.get(k) || { e, n: 0 }; v.n++; if (e.at > v.e.at) v.e = e; m.set(k, v); }
+  return [...m.values()].sort((a, b) => b.n - a.n || b.e.at - a.e.at).slice(0, 8).map(v => v.e);
+}
+
+function renderSay() {
+  const t = state.tip, todayN = entries.filter(e => new Date(e.at).toDateString() === now().toDateString()).length;
+  if (tipBusy) $('say').innerHTML = '<b>Nice. Let me think of one small thing for today…</b>';
+  else if (t && t.day === dayId(now())) $('say').innerHTML = `<span class="note">Today's one thing</span><div class="tiprow"><button class="check${t.done ? ' done' : ''}" id="tipCheck" aria-label="${t.done ? 'Done' : 'Mark as done'}" ${t.done ? 'disabled' : ''}>${t.done ? '✓' : ''}</button><div><b>${esc(t.thing)}</b>${t.smaller && !t.done ? `<span class="note">Or smaller: ${esc(t.smaller)}</span>` : t.done ? '<span class="note">Done. Anything else you’ve done?</span>' : ''}</div></div>`;
+  else if (todayN) $('say').innerHTML = '<b>Got it. What else have you done?</b><span class="note">Anything counts, even tiny things.</span>';
+  else $('say').innerHTML = '<b>Hi! What have you done so far today?</b><span class="note">Anything counts, even tiny things. I’ll suggest one small thing once you log.</span>';
+  const np = newestPet();
+  $('avatar').innerHTML = np ? petSvg(np.species, lookOf(np)) : '';
+}
+
 function render() {
   const sorted = [...entries].sort((a, b) => b.at - a.at), today = now().toDateString();
   const todayN = sorted.filter(e => new Date(e.at).toDateString() === today).length;
   $('stats').innerHTML = `<div><b>${todayN}</b><span>things today</span></div><div><b>${points()}</b><span>points earned</span></div><div><b>${pets.length}</b><span>pets</span></div>`;
+  renderSay();
+
+  const rc = recents();
+  $('picksWrap').hidden = !rc.length;
+  $('picks').innerHTML = rc.map((e, i) => `<button class="chip" data-pick="${i}">${esc(e.what)}${e.points ? `<small>+${esc(e.points)}</small>` : ''}</button>`).join('');
 
   if (!sorted.length) $('log').innerHTML = '<p class="note">Nothing yet. Your first log can be as small as "drank some water".</p>';
   else {
@@ -289,23 +411,21 @@ function render() {
   $('jarFill').style.width = (av ? 100 : (sp / BOX_COST) * 100) + '%';
   $('boxTitle').textContent = av ? (av === 1 ? 'A pet box is ready' : `${av} pet boxes are ready`) : 'Points jar';
   $('jarNote').textContent = av ? 'Open it whenever you like.' : `${sp} of ${BOX_COST} points. Chores earn points, and ${BOX_COST} opens a pet box.`;
-  $('openBtn').disabled = !av;
-  if (!$('boxfig').dataset.showing) $('boxfig').innerHTML = boxSvg(null);
+  $('openBtn').disabled = !av || !!revealPet;
+  if (!revealPet) { $('boxfig').innerHTML = boxSvg(null); }
 
-  const counts = {}; pets.forEach(p => counts[p.species] = (counts[p.species] || 0) + 1);
-  $('shelf').innerHTML = PETS.map((p, i) => counts[i]
-    ? `<div class="cell">${counts[i] > 1 ? `<span class="n">×${counts[i]}</span>` : ''}${petSvg(i)}<small>${esc(p.n)}</small></div>`
-    : `<div class="cell missing">${petSvg(i)}<small>${RARITY(i)[0] === 'secret' ? '???' : RARITY(i)[0]}</small></div>`).join('');
-  $('shelfNote').textContent = `${Object.keys(counts).length} of ${PETS.length} kinds found. Real and imaginary, all small enough to hold.`;
-  const newest = [...pets].sort((a, b) => b.at - a.at)[0];
-  $('heroPet').innerHTML = newest ? petSvg(newest.species) : '';
+  const byAge = [...pets].sort((a, b) => b.at - a.at), firstOf = {};
+  [...pets].sort((a, b) => a.at - b.at).forEach(p => { if (!(p.species in firstOf)) firstOf[p.species] = p.id; });
+  const kinds = Object.keys(firstOf).length;
+  $('carNote').textContent = pets.length ? `${pets.length} pet${pets.length > 1 ? 's' : ''} so far, ${kinds} different kind${kinds > 1 ? 's' : ''}. Newest first.` : 'Your first pet arrives soon.';
+  $('car').innerHTML = byAge.map(p => {
+    const L = lookOf(p), sp2 = PETS[p.species], c = sp2.cs[L.pal % sp2.cs.length];
+    return `<article class="card">${firstOf[p.species] === p.id && pets.length > 1 ? '<span class="badge">New kind</span>' : ''}${L.shiny ? '<span class="badge gold">Sparkly</span>' : ''}
+      <div class="art" style="background:${tint(c, .72)}">${petSvg(p.species, L)}</div><b>${esc(L.name)}</b>
+      <span class="note">${esc(sp2.n)} · ${esc(RAR[sp2.r][0])}</span><span class="note">Joined ${esc(new Date(p.at).toLocaleDateString([], { month: 'short', day: 'numeric' }))}</span></article>`;
+  }).join('');
 
-  const t = state.tip;
-  if (tipBusy) $('today').innerHTML = '<p class="note">Thinking of one small thing for today…</p>';
-  else if (t && t.day === dayId(now())) $('today').innerHTML = `<div class="today"><button class="check${t.done ? ' done' : ''}" id="tipCheck" aria-label="${t.done ? 'Done' : 'Mark as done'}" ${t.done ? 'disabled' : ''}>${t.done ? '✓' : ''}</button><div><b>${esc(t.thing)}</b>${t.smaller ? `<span class="note">Smaller version: ${esc(t.smaller)}</span>` : ''}</div></div>`;
-  else $('today').innerHTML = `<p class="note">${todayN ? 'Suggestions need Claude, which isn’t available in this view.' : 'Log your first thing today and I’ll suggest one small thing.'}</p>`;
-
-  $('treats').innerHTML = (state.treats || []).map((x, i) => `<span class="chip">${esc(x)}<button data-treat="${i}" aria-label="Remove treat">×</button></span>`).join('') || '<span class="note">No treats yet.</span>';
+  $('treats').innerHTML = (state.treats || []).map((x, i) => `<span class="tchip">${esc(x)}<button data-treat="${i}" aria-label="Remove treat">×</button></span>`).join('') || '<span class="note">No treats yet.</span>';
   if (document.activeElement !== $('about')) $('about').value = state.about || '';
 }
 
@@ -314,7 +434,7 @@ async function parse(text) {
   if (!sample) return fallback;
   const places = [...new Set(entries.map(e => e.where).filter(Boolean))].slice(0, 20);
   const out = await sample.json(
-`Someone is logging things they have done, by speaking. Split what they said into separate things done and tidy each one.
+`Someone is logging things they have done. Split what they said into separate things done and tidy each one.
 Right now it is ${stamp(d)} (their local time). Places they have used before: ${places.join(', ') || 'none yet'}. Reuse one when it fits.
 Return JSON: {"items":[{"what":"short past-tense phrase, under 8 words, lower case","category":"one of: kitchen, laundry, tidying, cleaning, meals, errands, admin, family, pets, outside, self-care, rest, fun, other","where":"place or room if said or obvious, else empty string","chore":true or false,"effort":1, 2 or 3,"minutesAgo":number}]}
 chore is true for household work: cooking, dishes, laundry, tidying, cleaning, shopping, bills and paperwork, caring for family members, pets or plants, outdoor jobs. It is false for rest, fun, hobbies and looking after yourself.
@@ -329,30 +449,29 @@ What they said: """${text}"""`, { modelTier: 'quick' });
   }));
 }
 
+async function store(items) {
+  const ids = [];
+  try { for (const it of items) { const id = 'e' + it.at + Math.random().toString(36).slice(2, 6); await col.doc(id).set({ kind: 'entry', ...it, savedAt: Date.now() }); ids.push(id); } }
+  catch (err) { $('result').textContent = err?.code === 'quota_exceeded' ? 'Your log is full. Delete some old entries to keep going.' : 'That didn’t save. Try again in a moment.'; return false; }
+  lastAdded = ids;
+  const pts = items.reduce((a, b) => a + b.points, 0);
+  $('result').innerHTML = `<span>Logged: ${esc(items.map(i => i.what).join(', '))}${pts ? ` · +${pts} point${pts > 1 ? 's' : ''}` : ''}</span><button id="undo">Undo</button>`;
+  maybeTip();
+  return true;
+}
+
 async function logText(text) {
   text = text.trim();
-  if (!text) { $('result').textContent = 'I didn’t catch anything. Tap and try again.'; return null; }
-  if (!col) { $('result').textContent = 'Your log can’t be reached right now, so this wasn’t saved.'; return null; }
+  if (!text) { $('result').textContent = 'Type or say one thing first.'; $('said').focus(); return false; }
+  if (!col) { $('result').textContent = 'Your log can’t be reached right now, so this wasn’t saved.'; return false; }
   $('result').textContent = 'Saving…';
   const items = await parse(text).catch(() => [{ what: text.slice(0, 140), category: '', where: '', points: 0, at: Date.now() }]);
-  const ids = [];
-  try {
-    for (const it of items) { const id = 'e' + it.at + Math.random().toString(36).slice(2, 6); await col.doc(id).set({ kind: 'entry', ...it, savedAt: Date.now() }); ids.push(id); }
-  } catch (err) {
-    $('result').textContent = err?.code === 'quota_exceeded' ? 'Your log is full. Delete some old entries to keep going.' : 'That didn’t save. Try again in a moment.';
-    return null;
-  }
-  lastAdded = ids;
-  const pts = items.reduce((a, b) => a + b.points, 0), names = items.map(i => i.what).join(', ');
-  $('result').innerHTML = `<span>Logged: ${esc(names)}${pts ? ` · +${pts} point${pts > 1 ? 's' : ''}` : ''}</span><button id="undo">Undo</button>`;
-  $('heard').textContent = '';
-  maybeTip();
-  return items;
+  return store(items);
 }
 
 async function maybeTip() {
   if (!sample || tipBusy || state.tip?.day === dayId(now())) return;
-  tipBusy = true; render();
+  tipBusy = true; renderSay();
   try {
     const recent = [...entries].sort((a, b) => a.at - b.at).slice(-120).map(e => `${stamp(new Date(e.at))} | ${e.what} | ${e.category || '-'}`).join('\n');
     const about = (state.about || '').trim();
@@ -364,64 +483,87 @@ ${recent || '(nothing yet)'}
 
 Pick something that fits their patterns and that hasn't been done for a while, or a gentle rest if today has been busy. It must take about 2 minutes. Warm, plain words, no "should".
 Return JSON: {"thing":"under 10 words, starts with a verb","smaller":"an even smaller version, under 10 words"}`, { modelTier: 'default', cache: false });
-    if (out?.thing) saveState({ tip: { day: dayId(now()), thing: String(out.thing).slice(0, 120), smaller: String(out.smaller || '').slice(0, 120), done: false } });
+    if (out?.thing) state.tip = { day: dayId(now()), thing: String(out.thing).slice(0, 120), smaller: String(out.smaller || '').slice(0, 120), done: false };
   } catch {}
-  tipBusy = false; render();
+  tipBusy = false;
+  if (state.tip?.day === dayId(now())) saveState({}); else renderSay();
 }
 
 function pickSpecies() {
   const owned = new Set(pets.map(p => p.species));
-  const w = PETS.map((_, i) => RARITY(i)[1] * (owned.has(i) ? 0.6 : 1));
+  const w = PETS.map((p, i) => RAR[p.r][1] * (owned.has(i) ? 0.6 : 1));
   let r = Math.random() * w.reduce((a, b) => a + b, 0);
   for (let i = 0; i < w.length; i++) { r -= w[i]; if (r <= 0) return i; }
   return 0;
 }
 
-async function openBox() {
-  if (!available() || !col) return;
-  const species = pickSpecies(), tr = state.treats || [];
-  const treat = tr.length && Math.random() < 1 / 6 ? tr[Math.floor(Math.random() * tr.length)] : null;
-  $('openBtn').disabled = true;
-  const fig = $('boxfig'); fig.dataset.showing = '1'; fig.innerHTML = boxSvg(species); fig.classList.remove('opened'); fig.classList.add('shake');
+function showReveal(pet, intro, treat) {
+  revealPet = pet;
+  const L = pet.look, sp = PETS[pet.species], fig = $('boxfig');
+  fig.innerHTML = boxSvg(pet.species, L); fig.classList.remove('opened'); fig.classList.add('shake');
   setTimeout(() => { fig.classList.remove('shake'); fig.classList.add('opened'); }, 500);
-  const isNew = !pets.some(p => p.species === species);
-  $('reveal').innerHTML = `<b>${esc(PETS[species].n)}</b><span class="tag">${esc(RARITY(species)[0])}</span> <span class="note">${isNew ? 'New to your family!' : 'Another one joins the gang.'}</span>${treat ? `<div class="treat">Bonus treat: ${esc(treat)}</div>` : ''}`;
-  try { await col.doc('p' + Date.now()).set({ kind: 'pet', species, source: 'box', treat, at: Date.now() }); }
-  catch { $('reveal').insertAdjacentHTML('beforeend', '<div class="note">Couldn’t save this pet. The box is still waiting.</div>'); }
-  setTimeout(() => { delete fig.dataset.showing; fig.classList.remove('opened'); render(); }, 4000);
+  $('reveal').innerHTML = `<b>${esc(intro)} ${esc(L.name)}</b><span class="note">${esc(sp.n)} · ${esc(RAR[sp.r][0])}${L.shiny ? ' · sparkly!' : ''}</span>${treat ? `<div class="treat">Bonus treat: ${esc(treat)}</div>` : ''}
+    <div class="row">${downloads ? `<button class="btn main" id="sticker">Save ${esc(L.name)} as an iPhone sticker</button>` : ''}<button class="btn" id="revealDone">${downloads ? 'Not now' : 'Done'}</button></div>
+    ${downloads ? '<p class="note" id="stickerNote" style="margin:6px 0 0">One-time offer for this pet.</p>' : ''}`;
+  $('openBtn').disabled = true;
+}
+async function closeReveal() {
+  const p = revealPet; revealPet = null;
+  $('boxfig').classList.remove('opened'); $('reveal').innerHTML = ''; render();
+  if (p && col) { try { await col.doc(p.id).update({ stickerOffered: true }); } catch {} }
+}
+
+async function openBox() {
+  if (!available() || !col || revealPet) return;
+  const species = pickSpecies(), look = makeLook(species, Math.random), tr = state.treats || [];
+  const treat = tr.length && Math.random() < 1 / 6 ? tr[Math.floor(Math.random() * tr.length)] : null;
+  const pet = { id: 'p' + Date.now(), kind: 'pet', species, look, source: 'box', treat, at: Date.now(), stickerOffered: false };
+  showReveal(pet, pets.some(p => p.species === species) ? 'Say hi to' : 'New kind! Meet', treat);
+  try { const { id, ...body } = pet; await col.doc(id).set(body); }
+  catch { $('reveal').insertAdjacentHTML('beforeend', '<div class="note">Couldn’t save this pet. The box is still waiting.</div>'); revealPet = null; }
 }
 
 async function grantStarter() {
-  const species = Math.floor(Math.random() * 8);
+  const species = [0, 1, 2, 3, 20, 22][Math.floor(Math.random() * 6)], look = makeLook(species, Math.random);
+  const pet = { id: 'p' + Date.now(), kind: 'pet', species, look, source: 'starter', at: Date.now(), stickerOffered: false };
   saveState({ starterGiven: true });
-  try { await col.doc('p' + Date.now()).set({ kind: 'pet', species, source: 'starter', at: Date.now() }); } catch {}
-  $('reveal').innerHTML = `<b>Meet ${esc(PETS[species].n)}</b><span class="note">Your first pet, here to keep you company.</span>`;
+  try { const { id, ...body } = pet; await col.doc(id).set(body); } catch { return; }
+  showReveal(pet, 'Your first pet:', null);
 }
 
-// giant button
-let listening = false, heardText = '', typing = false;
-function setTyping(on) { typing = on; $('typebox').hidden = !on; $('typeToggle').textContent = on ? 'Use the button instead' : 'Type instead'; if (on) $('said').focus(); }
-$('big').addEventListener('click', () => {
-  if (!dict) { setTyping(true); return; }
-  if (listening) { dict.stop().catch(() => {}); return; }
-  heardText = ''; $('heard').textContent = ''; $('result').textContent = '';
-  dict.start().catch(err => {
-    if ((err?.code || err?.message) === 'not_granted') { dict = null; $('bigLabel').textContent = 'Tap to type what you did'; setTyping(true); }
-  });
+// events
+$('send').addEventListener('click', async () => { $('send').disabled = true; if (await logText($('said').value)) $('said').value = ''; $('send').disabled = false; $('said').focus(); });
+$('said').addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); $('send').click(); } });
+$('picks').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-pick]'); if (!b || !col) return;
+  const e = recents()[+b.dataset.pick]; if (!e) return;
+  store([{ what: e.what, category: e.category || '', where: e.where || '', points: Number(e.points) || 0, at: Date.now() }]);
 });
-$('typeToggle').addEventListener('click', () => setTyping(!typing));
-$('save').addEventListener('click', async () => { $('save').disabled = true; const r = await logText($('said').value); if (r) $('said').value = ''; $('save').disabled = false; });
-$('said').addEventListener('keydown', ev => { if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) $('save').click(); });
 $('result').addEventListener('click', async ev => {
   if (ev.target.id !== 'undo') return;
   const ids = lastAdded; lastAdded = [];
   for (const id of ids) { try { await col.doc(id).delete(); } catch {} }
   $('result').textContent = 'Undone.';
 });
-$('today').addEventListener('click', async ev => {
+$('say').addEventListener('click', async ev => {
   if (ev.target.id !== 'tipCheck' || !state.tip || state.tip.done) return;
   const t = state.tip; saveState({ tip: { ...t, done: true } });
   await logText(t.thing);
+});
+$('reveal').addEventListener('click', async ev => {
+  if (ev.target.id === 'revealDone') return closeReveal();
+  if (ev.target.id !== 'sticker' || !revealPet) return;
+  const p = revealPet, btn = ev.target; btn.disabled = true;
+  try {
+    const blob = await stickerBlob(p.species, p.look);
+    await downloads.save({ filename: `${p.look.name.toLowerCase()}-sticker.png`, data: blob });
+    $('stickerNote').textContent = `Saved! On iPhone: open it in Photos, press and hold ${p.look.name}, then tap Add Sticker.`;
+    btn.remove(); $('revealDone').textContent = 'Done';
+    try { await col.doc(p.id).update({ stickerOffered: true }); } catch {}
+  } catch (err) {
+    btn.disabled = false;
+    $('stickerNote').textContent = err?.code === 'declined' ? 'No problem. You can still save it before you close this.' : err?.code === 'host_unavailable' ? 'This app can’t save files. Open the page in a browser to save it.' : 'Couldn’t make the sticker just now. Try once more.';
+  }
 });
 $('openBtn').addEventListener('click', openBox);
 $('log').addEventListener('click', async ev => { const b = ev.target.closest('[data-del]'); if (b && col) { try { await col.doc(b.dataset.del).delete(); } catch {} } });
@@ -429,30 +571,40 @@ $('aboutSave').addEventListener('click', () => { saveState({ about: $('about').v
 $('treatAdd').addEventListener('click', () => { const v = $('treatIn').value.trim(); if (!v) return; $('treatIn').value = ''; saveState({ treats: [...(state.treats || []), v.slice(0, 60)] }); });
 $('treatIn').addEventListener('keydown', ev => { if (ev.key === 'Enter') $('treatAdd').click(); });
 $('treats').addEventListener('click', ev => { const b = ev.target.closest('[data-treat]'); if (b) saveState({ treats: (state.treats || []).filter((_, i) => i !== +b.dataset.treat) }); });
+const step = dir => { const car = $('car'), card = car.querySelector('.card'); car.scrollBy({ left: dir * ((card?.offsetWidth || 240) + 16), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+$('prev').addEventListener('click', () => step(-1));
+$('next').addEventListener('click', () => step(1));
+$('car').addEventListener('keydown', ev => { if (ev.key === 'ArrowLeft') { ev.preventDefault(); step(-1); } if (ev.key === 'ArrowRight') { ev.preventDefault(); step(1); } });
+
+let listening = false, base = '';
+$('mic').addEventListener('click', () => {
+  if (!dict) return;
+  if (listening) { dict.stop().catch(() => {}); return; }
+  base = $('said').value.trim();
+  dict.start().catch(err => { if ((err?.code || err?.message) === 'not_granted') { dict = null; $('mic').hidden = true; } });
+});
 
 render();
+try { $('said').focus({ preventScroll: true }); } catch {}
 
 (async () => {
-  const [d, u, s, dc] = await Promise.all(['db', 'user', 'sample', 'dictation'].map(n => window.claude?.use ? window.claude.use(n).catch(() => null) : null));
-  sample = s; dict = dc;
+  const [d, u, s, dc, dl] = await Promise.all(['db', 'user', 'sample', 'dictation', 'downloads'].map(n => window.claude?.use ? window.claude.use(n).catch(() => null) : null));
+  sample = s; dict = dc; downloads = dl;
   if (dict) {
-    dict.onPartial(({ text }) => { $('heard').textContent = (heardText ? heardText + ' ' : '') + text; });
-    dict.onFinal(({ text }) => { heardText = (heardText ? heardText + ' ' : '') + text; $('heard').textContent = heardText; });
-    dict.onState(({ state: st }) => {
-      const was = listening; listening = st === 'listening';
-      $('big').classList.toggle('on', listening);
-      $('bigLabel').textContent = listening ? 'Listening… tap when you’re done' : 'Tap to tell me what you did';
-      if (was && !listening) logText(heardText || $('heard').textContent);
-    });
-  } else $('bigLabel').textContent = 'Tap to type what you did';
+    $('mic').hidden = false;
+    document.querySelectorAll('.help,.helpline').forEach(h => h.textContent = 'Talking is easier? Tap the mic, or the microphone on your keyboard, and just say it.');
+    dict.onPartial(({ text }) => { $('said').value = (base ? base + ' ' : '') + text; });
+    dict.onFinal(({ text }) => { base = (base ? base + ' ' : '') + text; $('said').value = base; });
+    dict.onState(({ state: st }) => { listening = st === 'listening'; $('mic').classList.toggle('on', listening); $('mic').setAttribute('aria-label', listening ? 'Stop listening' : 'Talk instead of typing'); });
+  }
   const uid = u ? await u.id() : null;
   if (!d || !uid) { $('log').innerHTML = '<p class="note">Your private log isn’t available in this view. Open this page signed in to Claude to save entries.</p>'; return; }
   col = d.collection('data/users/' + uid);
   const timer = setTimeout(() => { if (!entries.length) $('log').innerHTML = '<p class="note">Your log can’t be reached yet. It will appear when the connection comes back.</p>'; }, 10000);
   col.onSnapshot(snap => {
     const docs = snap.docs.map(x => ({ id: x.id, ...x.data() }));
-    entries = docs.filter(x => x.kind === 'entry' && typeof x.at === 'number');
-    pets = docs.filter(x => x.kind === 'pet' && Number.isInteger(x.species) && PETS[x.species]);
+    entries = docs.filter(x => x.kind === 'entry' && typeof x.at === 'number' && typeof x.what === 'string');
+    pets = docs.filter(x => x.kind === 'pet' && Number.isInteger(x.species) && PETS[x.species]).map(p => ({ ...p, look: lookOf(p) }));
     const st = docs.find(x => x.id === 'state');
     if (st) state = { treats: Array.isArray(st.treats) ? st.treats.map(String) : [], about: String(st.about || ''), tip: st.tip && typeof st.tip === 'object' ? { day: String(st.tip.day), thing: String(st.tip.thing || ''), smaller: String(st.tip.smaller || ''), done: !!st.tip.done } : null, starterGiven: !!st.starterGiven };
     render();
