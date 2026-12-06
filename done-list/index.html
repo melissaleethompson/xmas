@@ -156,6 +156,37 @@ input[type=text]{font:16px Nunito,sans-serif;min-height:48px;padding:0 14px;bord
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .tchip{display:inline-flex;align-items:center;gap:4px;background:var(--lime);border:2px solid var(--ol);border-radius:10px;padding:2px 4px 2px 12px;font-size:14px;font-weight:700}
 .tchip button{border:0;background:none;color:var(--ol);width:32px;height:32px;cursor:pointer;font-size:16px}
+.quick{background:#fff;border:3px solid var(--ol);border-radius:26px;box-shadow:6px 6px 0 var(--ol);padding:16px;color:var(--ol)}
+.quick-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.quick-h h2{font-size:24px}
+.qcount{font-weight:800;font-size:15px;background:var(--sun);border:2px solid var(--ol);border-radius:10px;padding:1px 10px}
+.qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:620px){.qgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.qbtn{position:relative;text-align:left;font:800 16px/1.25 Nunito,sans-serif;min-height:76px;padding:12px 12px 12px 46px;border-radius:16px;border:3px solid var(--ol);background:#fff;color:var(--ol);cursor:pointer;box-shadow:3px 3px 0 var(--ol);transition:transform .08s,box-shadow .08s}
+.qbtn::before{content:"";position:absolute;left:12px;top:50%;width:22px;height:22px;margin-top:-11px;border:3px solid var(--ol);border-radius:7px;background:#fff}
+.qbtn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ol)}
+.qbtn.wait{background:#fff6cc}.qbtn.wait::before{background:var(--sun)}
+.qbtn.ok{background:var(--lime)}.qbtn.ok::before{content:"✓";background:#fff;display:grid;place-items:center;font-size:15px;line-height:1}
+.qbtn.retry{background:#ffe1ef}
+.qbtn small{display:block;font-weight:700;font-size:12px;margin-top:2px}
+.checkin{margin-top:14px;border-top:2px dashed var(--line);padding-top:12px}
+.checkin b{font-family:Fredoka,sans-serif;font-weight:600;font-size:18px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0}
+.crow span{font-weight:700}
+.mini{font:800 14px Nunito,sans-serif;min-height:44px;padding:0 12px;border-radius:12px;border:3px solid var(--ol);background:#fff;color:var(--ol);cursor:pointer}
+.mini.yes{background:var(--lime)}.mini.no{background:var(--pink)}
+.party{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(23,20,29,.55)}
+.party-card{position:relative;z-index:2;width:min(460px,100%);background:#fff;color:var(--ol);border:3px solid var(--ol);border-radius:28px;box-shadow:8px 8px 0 var(--ol);padding:24px;text-align:center}
+.party-card h2{font-size:34px}
+.party-card p{font-size:17px;margin:8px 0}
+.party-pet{width:170px;height:170px;margin:-90px auto 0;animation:hop .6s ease-in-out infinite alternate}
+.party-pet svg{width:100%;height:100%}
+@keyframes hop{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-18px) rotate(6deg)}}
+.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.confetti i{position:absolute;top:-20px;width:12px;height:18px;border:2px solid var(--ol);border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.smsbox{background:#f6f3ef;border:2px dashed var(--ol);border-radius:14px;padding:10px;font-weight:700;margin:10px 0;text-align:left}
+@media(prefers-reduced-motion:reduce){.party-pet{animation:none}.confetti{display:none}.qbtn{transition:none}}
 @media(prefers-reduced-motion:reduce){.lid,.pop,.jar i,.plan .prog i,.press,.go,.chip{transition:none}.shake,.festive .hero,.mic.on{animation:none}.card:nth-child(n){transform:none}}
 @media(max-width:560px){.help{display:none}.helpline{display:block!important}.tab{padding:0 12px;font-size:14px}.hi em{box-shadow:3px 3px 0 var(--ol)}}
 </style>
@@ -188,13 +219,16 @@ input[type=text]{font:16px Nunito,sans-serif;min-height:48px;padding:0 14px;bord
       <textarea id="said" autofocus aria-label="What did you just do?" placeholder="I just…"></textarea>
       <div class="boxrow">
         <button class="mic" id="mic" aria-label="Talk instead of typing" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-        <span class="help">Talking is easier? Tap the microphone on your keyboard and just say it.</span>
         <button class="go" id="send">Log it</button>
       </div>
     </div>
-    <span class="note helpline" style="display:none;margin:0 6px;color:rgba(255,255,255,.75)">Talking is easier? Tap the microphone on your keyboard and just say it.</span>
     <div class="result" id="result" aria-live="polite"></div>
-    <div id="picksWrap" hidden><p class="picks-h">Quick picks, tap to log again</p><div class="picks" id="picks"></div></div>
+    <section class="quick" aria-labelledby="quickH">
+      <div class="quick-h"><h2 id="quickH">Two-minute chores</h2><span class="qcount" id="qcount">Do 3 for a surprise</span></div>
+      <div class="qgrid" id="qgrid"></div>
+      <div id="checkin"></div>
+    </section>
+    <div id="picksWrap" hidden><p class="picks-h">Bonus chores you’ve done before, tap to log again</p><div class="picks" id="picks"></div></div>
   </div>
 
   <div class="col" id="paneWant" hidden>
@@ -245,6 +279,12 @@ input[type=text]{font:16px Nunito,sans-serif;min-height:48px;padding:0 14px;bord
       <div class="row" style="justify-content:flex-start"><button class="btn" id="aboutSave">Save</button><span class="note" id="aboutNote"></span></div>
     </details>
     <details>
+      <summary>Who checks my chores</summary>
+      <p class="note" style="margin:0">After 3 two-minute chores, you’ll be asked to text this person so they can check.</p>
+      <div class="row" style="justify-content:flex-start"><input type="text" id="cName" placeholder="Name, e.g. Mom" aria-label="Their name"><input type="text" id="cPhone" inputmode="tel" placeholder="Phone number (optional)" aria-label="Their phone number"><button class="btn" id="cSave">Save</button></div>
+      <p class="note" id="cNote" style="margin:6px 0 12px"></p>
+    </details>
+    <details>
       <summary>Real-world treats (optional)</summary>
       <p class="note" style="margin:0">Sometimes the box holds one of these too.</p>
       <div class="row" style="justify-content:flex-start"><input type="text" id="treatIn" placeholder="e.g. fancy tea, 10 minutes of a game"><button class="btn" id="treatAdd">Add</button></div>
@@ -253,6 +293,18 @@ input[type=text]{font:16px Nunito,sans-serif;min-height:48px;padding:0 14px;bord
     <p class="note" style="margin:14px 0 0">Everyone who opens this page gets their own private log and pets. Nobody else can see yours.</p>
   </div></section>
 </main>
+
+<div class="party" id="party" hidden role="dialog" aria-modal="true" aria-labelledby="partyH">
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <div class="party-card">
+    <div class="party-pet" id="partyPet"></div>
+    <h2 id="partyH">3 done! You did it!</h2>
+    <p id="partyMsg"></p>
+    <div class="row" id="partyBtns"></div>
+    <p class="note" id="partyNote" style="margin:8px 0 0"></p>
+    <button class="btn" id="partyClose" style="margin-top:12px">Close</button>
+  </div>
+</div>
 
 <script>
 {
@@ -265,7 +317,7 @@ const tint = (h, f) => toHex(hx(h).map(v => v + (255 - v) * f));
 const BOX_COST = 5;
 const fp = n => { n = Math.round((Number(n) || 0) * 2) / 2; const w = Math.floor(n); return (w ? w : '') + (n % 1 ? '½' : '') || '0'; };
 const FESTIVE = (() => { const d = new Date(), m = d.getMonth(), day = d.getDate(); return (m === 11) || (m === 0 && day <= 6); })();
-const sym = e => { const n = Math.round((Number(e.points) || 0) * 2) / 2; if (!n) return ''; if (e.type === 'shared' || (!e.type && n % 1 === 0)) return '✦'.repeat(Math.min(3, n)); return '✧'.repeat(Math.min(3, Math.max(1, Math.round(n * 2)))); };
+const sym = e => { if (e.list) return e.status === 'ok' ? '✦' : e.status === 'rejected' ? '' : '·'; const n = Math.round((Number(e.points) || 0) * 2) / 2; if (!n) return ''; if (e.type === 'shared' || (!e.type && n % 1 === 0)) return '✦'.repeat(Math.min(3, n)); return '✧'.repeat(Math.min(3, Math.max(1, Math.round(n * 2)))); };
 
 // species: index order is stored in saved pets, so only ever append
 const PETS = [
@@ -449,16 +501,18 @@ async function stickerBlob(species, look) {
 
 const HINTS = ['naps in sunbeams','its tail never stops','ears taller than its head','cheeks full of secrets','follows you everywhere','blows tiny bubbles','loves a rainy day','chirps the morning news','prickly but sweet','carries its house around','always smiling underwater','a very fluffy tail','warm to hold. Very warm.','one golden point','is it a bunny? Not quite','half bird, half cat','a cat that lands on clouds','eight hugs at once','glows like embers','only seen at night','oinks when happy','the softest coat in the box','big ears, tiny feet','awake while you sleep','dressed for a party','more than one tail','hooves and wings','made of weather','from somewhere snowy','full of stars'];
 const RSYM = { c:'●', u:'◆', r:'★', s:'✺' };
+const POOL = ['Put 5 things away','Wipe one counter','Take out one bag of trash','Load 5 dishes','Fold 5 pieces of laundry','Put shoes by the door','Water one plant','Clear the coffee table','Fill the pet’s water bowl','Put dirty clothes in the hamper','Wipe the bathroom sink','Make your bed','Empty one small bin','Put away one grocery bag','Refill the toilet paper','Take dishes to the kitchen','Sort the mail','Hang up a clean towel','Put toys in a bin','Wipe the mirror','Carry laundry to the machine','Tidy one shelf','Sweep one small spot','Unload 5 dishes'];
+let uidStr = 'anon';
 
 let col = null, sample = null, dict = null, downloads = null, starterChecked = false, firstName = '';
-let entries = [], pets = [], plans = [], state = { treats: [], about: '', tip: null, starterGiven: false };
+let entries = [], pets = [], plans = [], state = { treats: [], about: '', tip: null, starterGiven: false, quick: null, party: '', confirmer: { name: '', phone: '' } };
 let lastAdded = [], stQueue = Promise.resolve(), tipBusy = false, revealPet = null, carKey = '', busyPlan = {};
 const planQ = {};
 const now = () => new Date();
 const dayId = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 const fmtTime = d => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const stamp = d => d.toLocaleString([], { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-const points = () => entries.reduce((a, e) => a + (Number(e.points) || 0), 0);
+const points = () => entries.reduce((a, e) => a + (e.list && e.status !== 'ok' ? 0 : (Number(e.points) || 0)), 0);
 const boxPets = () => pets.filter(p => p.source === 'box').length;
 const available = () => Math.max(0, Math.floor(points() / BOX_COST) - boxPets());
 const spare = () => Math.max(0, points() - boxPets() * BOX_COST);
@@ -469,7 +523,7 @@ function saveState(patch) {
   state = { ...state, ...patch };
   render();
   if (!col) return;
-  const body = { kind: 'state', treats: state.treats, about: state.about, tip: state.tip, starterGiven: !!state.starterGiven };
+  const body = { kind: 'state', treats: state.treats, about: state.about, tip: state.tip, starterGiven: !!state.starterGiven, quick: state.quick, party: state.party || '', confirmer: state.confirmer };
   stQueue = stQueue.then(() => col.doc('state').set(body)).catch(() => {});
 }
 function savePlan(plan) {
@@ -480,7 +534,7 @@ function savePlan(plan) {
 
 function recents() {
   const m = new Map();
-  for (const e of entries) { const k = e.what.toLowerCase(); const v = m.get(k) || { e, n: 0 }; v.n++; if (e.at > v.e.at) v.e = e; m.set(k, v); }
+  for (const e of entries) { if (e.list) continue; const k = e.what.toLowerCase(); const v = m.get(k) || { e, n: 0 }; v.n++; if (e.at > v.e.at) v.e = e; m.set(k, v); }
   return [...m.values()].sort((a, b) => b.n - a.n || b.e.at - a.e.at).slice(0, 8).map(v => v.e);
 }
 
@@ -532,7 +586,7 @@ function render() {
   const sorted = [...entries].sort((a, b) => b.at - a.at), today = now().toDateString();
   const todayN = sorted.filter(e => new Date(e.at).toDateString() === today).length;
   $('stats').innerHTML = `<div><b>${todayN}</b><span>things today</span></div><div><b>${new Set(entries.map(e => new Date(e.at).toDateString())).size}</b><span>days with a log</span></div><div><b>${pets.length}</b><span>pets</span></div>`;
-  renderSay(); renderPlans(); renderGallery();
+  renderSay(); renderPlans(); renderGallery(); renderQuick();
 
   const rc = recents();
   $('picksWrap').hidden = !rc.length;
@@ -559,7 +613,81 @@ function render() {
 
   $('treats').innerHTML = (state.treats || []).map((x, i) => `<span class="tchip">${esc(x)}<button data-treat="${i}" aria-label="Remove treat">×</button></span>`).join('') || '<span class="note">No treats yet.</span>';
   if (document.activeElement !== $('about')) $('about').value = state.about || '';
+  if (document.activeElement !== $('cName')) $('cName').value = state.confirmer?.name || '';
+  if (document.activeElement !== $('cPhone')) $('cPhone').value = state.confirmer?.phone || '';
 }
+
+// ---------- two-minute chores ----------
+function pickSix() {
+  const month = Date.now() - 30 * 864e5, counts = new Map();
+  for (const e of entries) if (!e.list && (e.type === 'shared' || e.type === 'own') && e.at > month) { const k = e.what.trim(); const key = k.toLowerCase(); const v = counts.get(key) || { t: k, n: 0 }; v.n++; counts.set(key, v); }
+  const mine = [...counts.values()].filter(v => v.n >= 2).sort((x, y) => y.n - x.n).map(v => v.t.charAt(0).toUpperCase() + v.t.slice(1));
+  const r = rng(hash(uidStr + dayId(now()))), mineToday = mine.slice(0, 8).sort(() => r() - .5).slice(0, Math.min(4, mine.length));
+  const have = new Set(mineToday.map(t => t.toLowerCase()));
+  const starters = POOL.filter(t => !have.has(t.toLowerCase())).sort(() => r() - .5);
+  return [...mineToday, ...starters].slice(0, 6);
+}
+const quickItems = () => state.quick?.day === dayId(now()) ? state.quick.items : pickSix();
+function todayList() {
+  const t = now().toDateString(), m = new Map();
+  for (const e of [...entries].sort((x, y) => x.at - y.at)) if (e.list && new Date(e.at).toDateString() === t) m.set(e.what.toLowerCase(), e);
+  return m;
+}
+function renderQuick() {
+  const m = todayList(), items = quickItems();
+  const doneN = items.filter(t => { const e = m.get(t.toLowerCase()); return e && e.status !== 'rejected'; }).length;
+  $('qcount').textContent = doneN >= 3 ? (doneN === 6 ? 'All 6! Amazing' : `${doneN} done. Surprise unlocked!`) : `${doneN} of 3 for a surprise`;
+  $('qgrid').innerHTML = items.map((t, i) => {
+    const e = m.get(t.toLowerCase()), cls = !e ? '' : e.status === 'ok' ? 'ok' : e.status === 'rejected' ? 'retry' : 'wait';
+    const lab = cls === 'wait' ? 'waiting for an OK' : cls === 'ok' ? 'checked' : cls === 'retry' ? 'not quite, try again' : '';
+    return `<button class="qbtn ${cls}" data-q="${i}" ${cls === 'ok' ? 'disabled' : ''}>${esc(t)}${lab ? `<small>${lab}</small>` : ''}</button>`;
+  }).join('');
+  const waiting = [...m.values()].filter(e => e.status === 'pending'), who = state.confirmer?.name || 'your checker';
+  $('checkin').innerHTML = waiting.length ? `<div class="checkin"><b>Waiting for ${esc(who)}’s OK</b><span class="note" style="display:block">Once they’ve looked, mark each one.</span>
+    ${waiting.map(e => `<div class="crow"><span>${esc(e.what)}</span><button class="mini yes" data-ok="${esc(e.id)}">Done right</button><button class="mini no" data-no="${esc(e.id)}">Not quite</button></div>`).join('')}
+    ${waiting.length > 1 ? '<div class="row" style="justify-content:flex-start"><button class="mini yes" data-okall>All done right</button></div>' : ''}</div>` : '';
+}
+async function tapQuick(i) {
+  if (!col) { $('result').textContent = 'Your log can’t be reached right now.'; return; }
+  const t = quickItems()[i]; if (!t) return;
+  const e = todayList().get(t.toLowerCase());
+  if (e && e.status === 'pending') { try { await col.doc(e.id).delete(); } catch {} return; }
+  if (e && e.status === 'ok') return;
+  const ok = await store([{ what: t, category: 'two-minute chore', where: '', type: 'list', points: 1, list: true, status: 'pending', at: Date.now() }]);
+  if (!ok) return;
+  setTimeout(() => {
+    const m = todayList(), n = quickItems().filter(x => { const y = m.get(x.toLowerCase()); return y && y.status !== 'rejected'; }).length;
+    if (n >= 3 && state.party !== dayId(now())) { saveState({ party: dayId(now()) }); party(); }
+  }, 250);
+}
+function party() {
+  const m = todayList(), done = [...m.values()].filter(e => e.status !== 'rejected').map(e => e.what);
+  const c = state.confirmer || {}, who = c.name || 'someone', msg = `I did my two-minute chores: ${done.join(', ')}. Can you check?`;
+  const np = newestPet();
+  $('partyPet').innerHTML = np ? petSvg(np.species, lookOf(np)) : '';
+  $('partyMsg').textContent = `Now text ${who} so they can check it’s done.`;
+  const phone = (c.phone || '').replace(/[^\d+]/g, '');
+  $('partyBtns').innerHTML = `<div class="smsbox" id="smsText"></div>${phone ? `<a class="btn main" style="display:inline-grid;place-items:center;text-decoration:none" href="sms:${esc(phone)}?&body=${encodeURIComponent(msg)}">Text ${esc(who)}</a>` : ''}<button class="btn" id="copyMsg">Copy message</button>`;
+  $('smsText').textContent = msg;
+  $('partyNote').textContent = phone ? `If the text button doesn’t open Messages, send it to ${c.phone}.` : 'Tip: add their name and number under “Who checks my chores” at the bottom of the page.';
+  const cf = $('confetti'), cols = ['#ffd23f', '#c6f432', '#ff7eb6', '#6ec6ff', '#ff8a3d'];
+  cf.innerHTML = Array.from({ length: 60 }, (_, k) => `<i style="left:${Math.random() * 100}%;background:${cols[k % 5]};animation-duration:${2 + Math.random() * 2.5}s;animation-delay:${Math.random() * .8}s"></i>`).join('');
+  $('party').hidden = false; $('partyClose').focus();
+}
+$('qgrid').addEventListener('click', ev => { const b = ev.target.closest('[data-q]'); if (b) tapQuick(+b.dataset.q); });
+$('checkin').addEventListener('click', async ev => {
+  const ok = ev.target.closest('[data-ok]'), no = ev.target.closest('[data-no]'), all = ev.target.closest('[data-okall]');
+  const set = async (id, status) => { try { await col.doc(id).update({ status }); } catch {} };
+  if (ok) set(ok.dataset.ok, 'ok');
+  if (no) set(no.dataset.no, 'rejected');
+  if (all) for (const e of [...todayList().values()].filter(e => e.status === 'pending')) await set(e.id, 'ok');
+});
+$('party').addEventListener('click', async ev => {
+  if (ev.target.id === 'partyClose' || ev.target.id === 'party') { $('party').hidden = true; $('confetti').innerHTML = ''; }
+  if (ev.target.id === 'copyMsg') { try { await navigator.clipboard.writeText($('smsText').textContent); $('copyMsg').textContent = 'Copied'; } catch { $('copyMsg').textContent = 'Select the text above to copy'; } }
+});
+addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('party').hidden) { $('party').hidden = true; $('confetti').innerHTML = ''; } });
+$('cSave').addEventListener('click', () => { saveState({ confirmer: { name: $('cName').value.trim().slice(0, 40), phone: $('cPhone').value.trim().slice(0, 30) } }); $('cNote').textContent = 'Saved, only for you.'; });
 
 // ---------- logging ----------
 function scoreOf(it) {
@@ -811,7 +939,7 @@ setMode();
   if (u) { try { const me = await u.me(); firstName = String(me?.name || '').trim().split(/\s+/)[0] || ''; if (firstName) { $('hiDid').innerHTML = `${esc(firstName)}, what did you <em>just do?</em>`; renderSay(); } } catch {} }
   const uid = u ? await u.id() : null;
   if (!d || !uid) { $('log').innerHTML = '<p class="note">Your private log isn’t available in this view. Open this page signed in to Claude to save entries.</p>'; return; }
-  col = d.collection('data/users/' + uid);
+  col = d.collection('data/users/' + uid); uidStr = String(uid);
   const timer = setTimeout(() => { if (!entries.length) $('log').innerHTML = '<p class="note">Your log can’t be reached yet. It will appear when the connection comes back.</p>'; }, 10000);
   col.onSnapshot(snap => {
     const docs = snap.docs.map(x => ({ id: x.id, ...x.data() }));
@@ -819,11 +947,13 @@ setMode();
     pets = docs.filter(x => x.kind === 'pet' && Number.isInteger(x.species) && PETS[x.species]).map(p => ({ ...p, look: lookOf(p) }));
     plans = docs.filter(x => x.kind === 'plan' && Array.isArray(x.steps)).map(p => ({ id: p.id, kind: 'plan', title: String(p.title || ''), doneAs: String(p.doneAs || p.title || ''), type: String(p.type || 'none'), steps: p.steps.filter(s => s && typeof s.t === 'string').map(s => ({ t: s.t, done: !!s.done })), at: Number(p.at) || 0, logged: !!p.logged }));
     const st = docs.find(x => x.id === 'state');
-    if (st) state = { treats: Array.isArray(st.treats) ? st.treats.map(String) : [], about: String(st.about || ''), tip: st.tip && typeof st.tip === 'object' ? { day: String(st.tip.day), thing: String(st.tip.thing || ''), smaller: String(st.tip.smaller || ''), done: !!st.tip.done } : null, starterGiven: !!st.starterGiven };
+    if (st) state = { treats: Array.isArray(st.treats) ? st.treats.map(String) : [], about: String(st.about || ''), tip: st.tip && typeof st.tip === 'object' ? { day: String(st.tip.day), thing: String(st.tip.thing || ''), smaller: String(st.tip.smaller || ''), done: !!st.tip.done } : null, starterGiven: !!st.starterGiven,
+      quick: st.quick && typeof st.quick === 'object' && Array.isArray(st.quick.items) ? { day: String(st.quick.day), items: st.quick.items.map(String).slice(0, 6) } : null, party: String(st.party || ''), confirmer: { name: String(st.confirmer?.name || '').slice(0, 40), phone: String(st.confirmer?.phone || '').slice(0, 30) } };
     render();
     if (!snap.metadata.fromCache) {
       clearTimeout(timer);
       if (!starterChecked) { starterChecked = true; if (!pets.length && !state.starterGiven) grantStarter(); }
+      if (state.quick?.day !== dayId(now())) saveState({ quick: { day: dayId(now()), items: pickSix() } });
     }
   }, () => { clearTimeout(timer); $('log').innerHTML = '<p class="note">Your log stopped syncing. Reload the page to reconnect.</p>'; });
 })();
