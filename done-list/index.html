@@ -189,6 +189,32 @@ input[type=text]{font:16px Nunito,sans-serif;min-height:48px;padding:0 14px;bord
 @media(prefers-reduced-motion:reduce){.party-pet{animation:none}.confetti{display:none}.qbtn{transition:none}}
 @media(prefers-reduced-motion:reduce){.lid,.pop,.jar i,.plan .prog i,.press,.go,.chip{transition:none}.shake,.festive .hero,.mic.on{animation:none}.card:nth-child(n){transform:none}}
 @media(max-width:560px){.help{display:none}.helpline{display:block!important}.tab{padding:0 12px;font-size:14px}.hi em{box-shadow:3px 3px 0 var(--ol)}}
+
+.bargroup{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.vt .tab[aria-pressed=true]{background:var(--pink);box-shadow:inset 0 0 0 2px var(--ol)}
+.kidv .adult-only,.kidv .tabs[role=tablist]{display:none!important}
+.qcount:empty{display:none}
+select{font:800 15px Nunito,sans-serif;min-height:48px;padding:0 10px;border-radius:14px;border:3px solid var(--ol);background:#fff;color:var(--ol)}
+.box select{flex:none}
+.tasks{display:grid;gap:12px}
+.task{border:3px solid var(--ol);border-radius:18px;padding:12px 14px;background:#fff;box-shadow:3px 3px 0 var(--ol)}
+.task.wait{background:#fff6cc}.task.ok{background:#eefccc}.task.retry{background:#ffe1ef}
+.task h3{font-size:19px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.task h3 small{font:700 13px Nunito,sans-serif}
+.task .steps li{grid-template-columns:auto minmax(0,1fr)}
+.task .check{width:38px;height:38px;font-size:18px;border-radius:12px}
+.whois{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.draftc{background:#fff;color:var(--ol);border:3px solid var(--ol);border-radius:24px;box-shadow:6px 6px 0 var(--ol);padding:18px;display:grid;gap:10px}
+.draftc h3{font-size:24px}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-top:2px dashed var(--line)}
+.drow b{display:block}.drow .note{color:#5b5560}
+.who h3{font-size:20px;margin:10px 0 4px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;margin:10px 0 4px}
+.prow input[type=text]{flex:none}
+.people textarea{width:100%;font:15px/1.4 Nunito,sans-serif;min-height:56px;border:3px solid var(--ol);border-radius:14px;background:#fff;color:var(--ol);resize:vertical;padding:10px}
+.people summary{font-family:Fredoka,sans-serif;font-weight:600;font-size:22px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.people .note{color:#5b5560}
+#panePlan .result,#paneDid .result{color:var(--ol)}
 </style>
 </head>
 <body>
@@ -206,9 +232,16 @@ input[type=text]{font:16px Nunito,sans-serif;min-height:48px;padding:0 14px;bord
   </svg>
   <div class="bar">
     <span class="mark">done<i>.</i></span>
-    <div class="tabs" role="tablist" aria-label="Mode">
-      <button class="tab" role="tab" id="tabDid" aria-selected="true">I did</button>
-      <button class="tab" role="tab" id="tabWant" aria-selected="false">I want to do</button>
+    <div class="bargroup">
+      <div class="tabs" role="tablist" aria-label="Mode">
+        <button class="tab" role="tab" id="tabDid" aria-selected="true">I did</button>
+        <button class="tab adult-only" role="tab" id="tabWant" aria-selected="false">I want to do</button>
+        <button class="tab adult-only" role="tab" id="tabPlan" aria-selected="false">Family plan</button>
+      </div>
+      <div class="tabs vt" id="viewToggle" role="group" aria-label="Which version" hidden>
+        <button class="tab" id="vAdult" aria-pressed="true">Grown-up</button>
+        <button class="tab" id="vKid" aria-pressed="false">Kid</button>
+      </div>
     </div>
   </div>
 
@@ -223,6 +256,10 @@ input[type=text]{font:16px Nunito,sans-serif;min-height:48px;padding:0 14px;bord
       </div>
     </div>
     <div class="result" id="result" aria-live="polite"></div>
+    <section class="quick mine" id="mineWrap" hidden aria-labelledby="mineH">
+      <div class="quick-h"><h2 id="mineH">My part of the plan</h2><span class="qcount" id="mineCount"></span></div>
+      <div id="mine"></div>
+    </section>
     <section class="quick" aria-labelledby="quickH">
       <div class="quick-h"><h2 id="quickH">Two-minute chores</h2><span class="qcount" id="qcount">Do 3 for a surprise</span></div>
       <div class="qgrid" id="qgrid"></div>
@@ -244,6 +281,32 @@ input[type=text]{font:16px Nunito,sans-serif;min-height:48px;padding:0 14px;bord
     </div>
     <div class="result" id="wantResult" aria-live="polite"></div>
     <div class="plans" id="plans"></div>
+  </div>
+
+  <div class="col" id="panePlan" hidden>
+    <h1 class="hi">Plan the <em>next step up</em></h1>
+    <div class="bubble"><div class="av" id="avatar3"></div><div class="say"><b>What’s life like right now? I’ll plan a little more than today, split by who can do what.</b><span class="note">Only you see this box and your notes about people. Everyone else sees just their own tasks.</span></div></div>
+    <div class="box">
+      <textarea id="situ" aria-label="What’s going on right now?" placeholder="e.g. busy week, concert Thursday, guests Saturday, everyone’s tired"></textarea>
+      <div class="boxrow">
+        <button class="mic" id="mic3" aria-label="Talk instead of typing" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <select id="horizon" aria-label="How far ahead"><option value="the next 3 days">Next 3 days</option><option value="this week" selected>This week</option><option value="the next two weeks">Next 2 weeks</option></select>
+        <button class="go" id="planBtn">Plan it</button>
+      </div>
+    </div>
+    <div class="result" id="planResult" aria-live="polite"></div>
+    <div id="draft"></div>
+    <section class="quick" aria-labelledby="roundH">
+      <div class="quick-h"><h2 id="roundH">This round</h2><span class="qcount" id="roundCount"></span></div>
+      <div id="round"><p class="note">Nothing sent to the family yet.</p></div>
+    </section>
+    <details class="quick people" id="peopleBox">
+      <summary>Who’s in the family</summary>
+      <p class="note">Names are shared so everyone can find their tasks. What each person can do stays private to you.</p>
+      <div id="people"></div>
+      <div class="row" style="justify-content:flex-start"><input type="text" id="newPerson" placeholder="Add a person, e.g. Sam" aria-label="New person’s name"><button class="btn" id="addPerson">Add</button></div>
+      <div class="row" style="justify-content:flex-start"><button class="btn main" id="savePeople">Save people</button><span class="note" id="peopleNote"></span></div>
+    </details>
   </div>
 
   <div class="foot">Scroll down for your pets</div>
@@ -272,7 +335,7 @@ input[type=text]{font:16px Nunito,sans-serif;min-height:48px;padding:0 14px;bord
   </div></section>
 
   <section class="band" style="padding-top:0"><div class="wrap private">
-    <details>
+    <details class="adult-only">
       <summary>About me (private)</summary>
       <p class="note" style="margin:0">Only you can read this. It goes along with suggestions and step plans so they fit you: when your energy is best, how long a break you need, what helps, what to avoid.</p>
       <textarea id="about" placeholder="e.g. mornings are slow, I do best after lunch. I need a sit-down break every 20 minutes."></textarea>
@@ -505,7 +568,7 @@ const POOL = ['Put 5 things away','Wipe one counter','Take out one bag of trash'
 let uidStr = 'anon';
 
 let col = null, sample = null, dict = null, downloads = null, starterChecked = false, firstName = '';
-let entries = [], pets = [], plans = [], state = { treats: [], about: '', tip: null, starterGiven: false, quick: null, party: '', confirmer: { name: '', phone: '' } };
+let entries = [], pets = [], plans = [], state = { treats: [], about: '', tip: null, starterGiven: false, quick: null, party: '', confirmer: { name: '', phone: '' }, view: 'adult', situation: '', horizon: 'this week', cando: {}, draft: null };
 let lastAdded = [], stQueue = Promise.resolve(), tipBusy = false, revealPet = null, carKey = '', busyPlan = {};
 const planQ = {};
 const now = () => new Date();
@@ -523,7 +586,7 @@ function saveState(patch) {
   state = { ...state, ...patch };
   render();
   if (!col) return;
-  const body = { kind: 'state', treats: state.treats, about: state.about, tip: state.tip, starterGiven: !!state.starterGiven, quick: state.quick, party: state.party || '', confirmer: state.confirmer };
+  const body = { kind: 'state', treats: state.treats, about: state.about, tip: state.tip, starterGiven: !!state.starterGiven, quick: state.quick, party: state.party || '', confirmer: state.confirmer, view: state.view || 'adult', situation: state.situation || '', horizon: state.horizon || 'this week', cando: state.cando || {}, draft: state.draft || null };
   stQueue = stQueue.then(() => col.doc('state').set(body)).catch(() => {});
 }
 function savePlan(plan) {
@@ -545,9 +608,9 @@ function renderSay() {
   if (tipBusy) $('say').innerHTML = '<b>Nice. Let me think of one small thing for today…</b>';
   else if (t && t.day === dayId(now())) $('say').innerHTML = `<span class="note">Today's one thing</span><div class="tiprow"><button class="check${t.done ? ' done' : ''}" id="tipCheck" aria-label="${t.done ? 'Done' : 'Mark as done'}" ${t.done ? 'disabled' : ''}>${t.done ? '✓' : ''}</button><div><b>${esc(t.thing)}</b>${t.smaller && !t.done ? `<span class="note">Or smaller: ${esc(t.smaller)}</span>` : t.done ? '<span class="note">Done. Anything else you’ve done?</span>' : ''}</div></div>`;
   else if (todayN) $('say').innerHTML = '<b>Got it. What else have you done?</b><span class="note">Anything counts, even tiny things.</span>';
-  else $('say').innerHTML = `<b>${hi}What have you done so far today?</b><span class="note">Anything counts, even tiny things. I’ll suggest one small thing once you log.</span>`;
+  else $('say').innerHTML = `<b>${hi}What have you done so far today?</b><span class="note">Anything counts, even tiny things. ${kidView() ? 'Or tap a chore below.' : 'I’ll suggest one small thing once you log.'}</span>`;
   const np = newestPet(), a = np ? petSvg(np.species, lookOf(np)) : '';
-  $('avatar').innerHTML = a; $('avatar2').innerHTML = np ? petSvg(np.species, lookOf(np)) : '';
+  $('avatar').innerHTML = a; $('avatar2').innerHTML = $('avatar3').innerHTML = np ? petSvg(np.species, lookOf(np)) : '';
 }
 
 function renderPlans() {
@@ -586,7 +649,9 @@ function render() {
   const sorted = [...entries].sort((a, b) => b.at - a.at), today = now().toDateString();
   const todayN = sorted.filter(e => new Date(e.at).toDateString() === today).length;
   $('stats').innerHTML = `<div><b>${todayN}</b><span>things today</span></div><div><b>${new Set(entries.map(e => new Date(e.at).toDateString())).size}</b><span>days with a log</span></div><div><b>${pets.length}</b><span>pets</span></div>`;
-  renderSay(); renderPlans(); renderGallery(); renderQuick();
+  renderSay(); renderPlans(); renderGallery(); renderQuick(); renderFamily();
+  if (document.activeElement !== $('situ')) $('situ').value = state.situation || '';
+  $('horizon').value = state.horizon || 'this week';
 
   const rc = recents();
   $('picksWrap').hidden = !rc.length;
@@ -702,7 +767,7 @@ const TYPE_RULES = `type:
 
 async function parse(text) {
   const d = now(), fallback = [{ what: text.trim().slice(0, 140), category: '', where: '', type: 'none', points: 0, at: d.getTime() }];
-  if (!sample) return fallback;
+  if (!sample || kidView()) return fallback;
   const places = [...new Set(entries.map(e => e.where).filter(Boolean))].slice(0, 20);
   const out = await sample.json(
 `Someone is logging things they have done. Split what they said into separate things done and tidy each one.
@@ -740,7 +805,7 @@ async function logText(text) {
 }
 
 async function maybeTip() {
-  if (!sample || tipBusy || state.tip?.day === dayId(now())) return;
+  if (!sample || kidView() || tipBusy || state.tip?.day === dayId(now())) return;
   tipBusy = true; renderSay();
   try {
     const recent = [...entries].sort((a, b) => a.at - b.at).slice(-120).map(e => `${stamp(new Date(e.at))} | ${e.what} | ${e.category || '-'}`).join('\n');
@@ -785,7 +850,7 @@ ${TYPE_RULES}`, { modelTier: 'default', cache: false });
 }
 
 async function smaller(plan, i) {
-  if (!sample || busyPlan[plan.id]) return;
+  if (!sample || kidView() || busyPlan[plan.id]) return;
   busyPlan[plan.id] = true; renderPlans();
   try {
     const out = await sample.json(
@@ -845,15 +910,253 @@ async function grantStarter() {
   showReveal(pet, 'Your first pet:', null);
 }
 
+
+// ---------- family: grown-up / kid versions and the shared plan ----------
+let db = null, myUid = '', fam = { home: null, plan: null }, progs = {}, famReady = false, isAdult = false, bootTried = false, peopleEdit = null, planning = false;
+const credited = new Set(), progQ = {};
+const kidView = () => !famReady || !isAdult || state.view === 'kid';
+const members = () => fam.home?.members || [];
+const memberById = id => members().find(m => m.id === id);
+const myProg = () => progs[myUid] || null;
+const progFor = mid => { const own = Object.entries(progs).filter(([k, v]) => v.member === mid); return own.find(([k]) => !k.startsWith('m-')) || own[0] || null; };
+const taskState = (prog, plan, tid) => (prog && plan && prog.plan === plan.id && prog.tasks?.[tid]) || { status: 'open', steps: [] };
+
+function cleanProg(v) {
+  const tasks = {};
+  if (v && typeof v.tasks === 'object') for (const [k, t] of Object.entries(v.tasks).slice(0, 40)) tasks[String(k)] = { status: ['open', 'pending', 'ok', 'rejected'].includes(t?.status) ? t.status : 'open', steps: Array.isArray(t?.steps) ? t.steps.map(Boolean).slice(0, 12) : [], credited: !!t?.credited };
+  return { member: String(v?.member || ''), name: String(v?.name || '').slice(0, 40), plan: String(v?.plan || ''), tasks };
+}
+function writeProg(docId, body) {
+  progs[docId] = body; renderFamily();
+  progQ[docId] = (progQ[docId] || Promise.resolve()).then(() => db.doc('progress/' + docId).set(body)).catch(() => {});
+}
+function myTasksReset() {
+  const p = myProg() || { member: '', name: firstName, plan: '', tasks: {} };
+  return fam.plan && p.plan !== fam.plan.id ? { ...p, plan: fam.plan.id, tasks: {} } : { ...p, tasks: { ...p.tasks } };
+}
+
+function applyView() {
+  document.body.classList.toggle('kidv', kidView());
+  $('viewToggle').hidden = !(famReady && isAdult);
+  $('vAdult').setAttribute('aria-pressed', String(!kidView())); $('vKid').setAttribute('aria-pressed', String(kidView()));
+  if (kidView() && (location.hash === '#want' || location.hash === '#plan')) { history.replaceState(null, '', '#did'); setMode(); }
+}
+
+function renderFamily() {
+  applyView();
+  renderMine();
+  if (!kidView()) { renderDraft(); renderRound(); renderPeople(); }
+}
+
+function renderMine() {
+  const plan = fam.plan, mine = myProg(), wrap = $('mineWrap');
+  if (!plan || !plan.tasks.length) { wrap.hidden = true; return; }
+  wrap.hidden = false;
+  const me = mine && memberById(mine.member);
+  if (!me) {
+    const claimed = new Set(Object.values(progs).filter(v => v.member).map(v => v.member));
+    const free = members().filter(m => !claimed.has(m.id));
+    $('mineCount').textContent = '';
+    $('mine').innerHTML = free.length ? `<p class="note" style="color:#5b5560;margin:0">There’s a family plan. Which one is you?</p><div class="whois">${free.map(m => `<button class="chip" data-iam="${esc(m.id)}">${esc(m.name)}</button>`).join('')}</div>` : '<p class="note" style="color:#5b5560;margin:0">There’s a family plan, but you aren’t on it yet. Ask a grown-up to add you.</p>';
+    return;
+  }
+  $('mineH').textContent = plan.title ? `My part: ${plan.title}` : 'My part of the plan';
+  const tasks = plan.tasks.filter(t => t.who === me.id);
+  if (!tasks.length) { $('mineCount').textContent = ''; $('mine').innerHTML = '<p class="note" style="color:#5b5560;margin:0">Nothing for you this round. Enjoy!</p>'; return; }
+  const okN = tasks.filter(t => taskState(mine, plan, t.id).status === 'ok').length;
+  $('mineCount').textContent = okN === tasks.length ? 'All checked!' : `${okN} of ${tasks.length} checked`;
+  $('mine').innerHTML = `<div class="tasks">${tasks.map(t => {
+    const s = taskState(mine, plan, t.id), cls = { pending: 'wait', ok: 'ok', rejected: 'retry' }[s.status] || '';
+    const lab = { pending: 'waiting for a check', ok: 'checked ✓', rejected: 'not quite, try again' }[s.status] || '';
+    const locked = s.status === 'ok' || s.status === 'pending';
+    return `<article class="task ${cls}" data-task="${esc(t.id)}"><h3>${esc(t.t)}${lab ? `<small>${lab}</small>` : ''}</h3>
+      <ul class="steps">${t.steps.map((st, i) => { const d = !!s.steps[i]; return `<li class="${d ? 'done' : ''}"><button class="check${d ? ' done' : ''}" data-tstep="${i}" ${s.status === 'ok' ? 'disabled' : ''} aria-label="${d ? 'Undo step' : 'Step done'}">${d ? '✓' : ''}</button><span>${esc(st)}</span></li>`; }).join('')}</ul>
+      ${!locked ? `<div class="planrow"><button class="mini yes" data-tdone>${s.status === 'rejected' ? 'Done again' : 'All done'}</button></div>` : ''}</article>`;
+  }).join('')}</div>`;
+}
+
+$('mine').addEventListener('click', ev => {
+  if (!db || !myUid) return;
+  const iam = ev.target.closest('[data-iam]');
+  if (iam) { const p = myTasksReset(); writeProg(myUid, { ...p, member: iam.dataset.iam, name: firstName || memberById(iam.dataset.iam)?.name || '' }); return; }
+  const card = ev.target.closest('[data-task]'); if (!card || !fam.plan) return;
+  const t = fam.plan.tasks.find(x => x.id === card.dataset.task); if (!t) return;
+  const p = myTasksReset(), cur = p.tasks[t.id] || { status: 'open', steps: [] };
+  const steps = t.steps.map((_, i) => !!cur.steps[i]);
+  let status = cur.status;
+  const st = ev.target.closest('[data-tstep]');
+  if (st) { const i = +st.dataset.tstep; steps[i] = !steps[i]; if (steps.every(Boolean) && status !== 'ok') status = 'pending'; else if (status === 'pending') status = 'open'; }
+  else if (ev.target.closest('[data-tdone]')) { steps.fill(true); status = 'pending'; }
+  else return;
+  p.tasks[t.id] = { ...cur, steps, status };
+  writeProg(myUid, p);
+});
+
+// when a grown-up approves one of my tasks, it goes into my own log once (1 point, like the two-minute chores)
+async function creditApproved() {
+  const plan = fam.plan, p = myProg();
+  if (!plan || !p || p.plan !== plan.id || !col) return;
+  for (const t of plan.tasks) {
+    const s = p.tasks[t.id], key = plan.id + t.id;
+    if (!s || s.status !== 'ok' || s.credited || credited.has(key)) continue;
+    credited.add(key);
+    try { await col.doc('e' + Date.now() + Math.random().toString(36).slice(2, 6)).set({ kind: 'entry', what: t.t.toLowerCase(), category: 'family plan', where: '', type: 'list', points: 1, list: true, status: 'ok', at: Date.now(), savedAt: Date.now() }); } catch { credited.delete(key); continue; }
+    const q = myTasksReset(); q.tasks[t.id] = { ...q.tasks[t.id], credited: true }; writeProg(myUid, q);
+  }
+}
+
+// ---------- grown-up: people ----------
+function renderPeople() {
+  if (document.activeElement && $('people').contains(document.activeElement)) return;
+  const list = peopleEdit || members().map(m => ({ ...m, can: state.cando?.[m.id] || '' }));
+  $('people').innerHTML = list.length ? list.map((m, i) => `<div class="prow"><input type="text" data-pname="${i}" value="${esc(m.name)}" aria-label="Name"><select data-prole="${i}" aria-label="Grown-up or kid"><option value="adult" ${m.role === 'adult' ? 'selected' : ''}>Grown-up</option><option value="kid" ${m.role === 'kid' ? 'selected' : ''}>Kid</option></select><button class="mini no" data-pdel="${i}" aria-label="Remove ${esc(m.name)}">×</button></div>
+    <textarea data-pcan="${i}" aria-label="What ${esc(m.name)} can do (private)" placeholder="What can they do? e.g. great at quick jobs, needs breaks, no heavy lifting, busy Tuesdays">${esc(m.can || '')}</textarea>`).join('') : '<p class="note">Add everyone in the house, including you.</p>';
+}
+function readPeople() {
+  const list = peopleEdit || members().map(m => ({ ...m, can: state.cando?.[m.id] || '' }));
+  return list.map((m, i) => ({ ...m, name: ($(`people`).querySelector(`[data-pname="${i}"]`)?.value ?? m.name).trim().slice(0, 30), role: $('people').querySelector(`[data-prole="${i}"]`)?.value || m.role, can: ($('people').querySelector(`[data-pcan="${i}"]`)?.value ?? m.can).slice(0, 400) }));
+}
+$('addPerson').addEventListener('click', () => {
+  const n = $('newPerson').value.trim(); if (!n) return;
+  peopleEdit = [...readPeople(), { id: 'm' + Date.now().toString(36), name: n.slice(0, 30), role: 'kid', can: '' }];
+  $('newPerson').value = ''; document.activeElement.blur(); renderPeople(); $('peopleNote').textContent = 'Not saved yet.';
+});
+$('newPerson').addEventListener('keydown', ev => { if (ev.key === 'Enter') $('addPerson').click(); });
+$('people').addEventListener('click', ev => {
+  const d = ev.target.closest('[data-pdel]'); if (!d) return;
+  peopleEdit = readPeople().filter((_, i) => i !== +d.dataset.pdel); renderPeople(); $('peopleNote').textContent = 'Not saved yet.';
+});
+$('people').addEventListener('input', () => { $('peopleNote').textContent = 'Not saved yet.'; });
+$('savePeople').addEventListener('click', async () => {
+  if (!db || !fam.home) { $('peopleNote').textContent = 'Can’t save right now.'; return; }
+  const list = readPeople().filter(m => m.name);
+  const cando = {}; list.forEach(m => { if (m.can.trim()) cando[m.id] = m.can.trim(); });
+  try { await db.doc('family/home').set({ adults: fam.home.adults, members: list.map(({ id, name, role }) => ({ id, name, role })) }); }
+  catch { $('peopleNote').textContent = 'That didn’t save. Try again.'; return; }
+  peopleEdit = null; saveState({ cando }); document.activeElement?.blur(); renderPeople();
+  $('peopleNote').textContent = 'Saved. Notes about what people can do stay private to you.';
+});
+
+// ---------- grown-up: plan the next step up ----------
+async function makePlan() {
+  if (planning || kidView()) return;
+  if (!sample) { $('planResult').textContent = 'Planning needs Claude, which isn’t available in this view.'; return; }
+  const ppl = members();
+  if (!ppl.length) { $('planResult').textContent = 'Add the people in your family first (below).'; $('peopleBox').open = true; return; }
+  const situ = $('situ').value.trim(), horizon = $('horizon').value;
+  planning = true; $('planBtn').disabled = true; $('planResult').textContent = 'Planning the next step up…';
+  saveState({ situation: situ.slice(0, 2000), horizon });
+  const last = fam.plan ? fam.plan.tasks.map(t => { const s = taskState(progFor(t.who)?.[1], fam.plan, t.id).status; return `- ${t.t} (${memberById(t.who)?.name || '?'}): ${s === 'ok' ? 'done' : 'not done'}`; }).join('\n') : '';
+  const rc = recents().slice(0, 8).map(e => e.what).join(', ');
+  try {
+    const out = await sample.json(
+`You help a family of ${ppl.length} rebuild everyday life after a hard stretch, one small step at a time. Plan the next increment for ${horizon}: a little more than their bare minimum, realistic, kind, never overwhelming.
+People (name, grown-up or kid, what they can do):
+${ppl.map(m => `- ${m.name} (${m.role === 'kid' ? 'kid' : 'grown-up'}): ${(state.cando?.[m.id] || 'no notes').replace(/\s+/g, ' ')}`).join('\n')}
+What's going on right now: """${situ || 'nothing special'}"""
+${last ? `Last round:\n${last}\nCarry over anything important that wasn't done, smaller if needed.\n` : ''}${rc ? `Things the planner does often: ${rc}.\n` : ''}
+Spread the work fairly by what each person can do. Kid tasks are simple and concrete. Each task is 2 to 6 words, starts with a verb. Each task has 2 to 4 steps of about 2 minutes, each 2 to 6 words, starting with a verb, each listed once. Add a rest step where someone needs breaks. 4 to 10 tasks in total.
+Return JSON: {"title":"name for this round, under 6 words","why":"one short encouraging sentence","tasks":[{"t":"task","who":"exact name from the list","steps":["..."]}]}`, { modelTier: 'default', cache: false });
+    const byName = new Map(ppl.map(m => [m.name.toLowerCase(), m.id]));
+    const tasks = (Array.isArray(out?.tasks) ? out.tasks : []).slice(0, 12).map((t, i) => {
+      const seen = new Set(), steps = (Array.isArray(t?.steps) ? t.steps : []).map(s => String(s).trim().slice(0, 70)).filter(x => { const k = x.toLowerCase(); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, 5);
+      return { id: 't' + i + Date.now().toString(36), t: String(t?.t || '').trim().slice(0, 70), who: byName.get(String(t?.who || '').toLowerCase().trim()) || ppl[i % ppl.length].id, steps };
+    }).filter(t => t.t && t.steps.length);
+    if (!tasks.length) throw 0;
+    saveState({ draft: { title: String(out.title || 'Next step up').slice(0, 60), why: String(out.why || '').slice(0, 160), tasks } });
+    $('planResult').textContent = 'Here’s a draft. Change who does what, drop anything, then send it.';
+  } catch { $('planResult').textContent = 'I couldn’t plan that just now. Try again in a moment.'; }
+  planning = false; $('planBtn').disabled = false;
+}
+function renderDraft() {
+  const d = state.draft;
+  if (!d || !d.tasks?.length) { $('draft').innerHTML = ''; return; }
+  const opts = id => members().map(m => `<option value="${esc(m.id)}" ${m.id === id ? 'selected' : ''}>${esc(m.name)}</option>`).join('');
+  $('draft').innerHTML = `<div class="draftc"><span class="note" style="color:#5b5560">Draft, only you can see it</span><h3>${esc(d.title)}</h3>${d.why ? `<p style="margin:0">${esc(d.why)}</p>` : ''}
+    ${d.tasks.map((t, i) => `<div class="drow"><span><b>${esc(t.t)}</b><span class="note">${t.steps.map(esc).join(' → ')}</span></span><select data-dwho="${i}" aria-label="Who does ${esc(t.t)}">${opts(t.who)}</select><button class="mini no" data-ddel="${i}" aria-label="Drop ${esc(t.t)}">×</button></div>`).join('')}
+    <div class="planrow"><button class="go" id="sendPlan">Send to the family</button><button class="btn" id="redoPlan">Try again</button><button class="btn" id="dropDraft">Throw away</button></div>
+    ${fam.plan ? '<p class="note" style="color:#5b5560;margin:0">Sending replaces this round. Unchecked tasks from it go away.</p>' : ''}</div>`;
+}
+$('draft').addEventListener('change', ev => {
+  const s = ev.target.closest('[data-dwho]'); if (!s || !state.draft) return;
+  const tasks = state.draft.tasks.map((t, i) => i === +s.dataset.dwho ? { ...t, who: s.value } : t);
+  saveState({ draft: { ...state.draft, tasks } });
+});
+$('draft').addEventListener('click', async ev => {
+  const d = state.draft; if (!d) return;
+  const del = ev.target.closest('[data-ddel]');
+  if (del) saveState({ draft: { ...d, tasks: d.tasks.filter((_, i) => i !== +del.dataset.ddel) } });
+  if (ev.target.id === 'redoPlan') makePlan();
+  if (ev.target.id === 'dropDraft') { saveState({ draft: null }); $('planResult').textContent = ''; }
+  if (ev.target.id === 'sendPlan') {
+    if (!db) return;
+    ev.target.disabled = true;
+    try { await db.doc('family/plan').set({ id: 'r' + Date.now().toString(36), title: d.title, why: d.why, at: Date.now(), tasks: d.tasks.map(({ id, t, who, steps }) => ({ id, t, who, steps })) }); }
+    catch { $('planResult').textContent = 'That didn’t send. Try again.'; ev.target.disabled = false; return; }
+    saveState({ draft: null }); $('planResult').textContent = 'Sent! Everyone sees their part under “My part of the plan”.';
+  }
+});
+function renderRound() {
+  const plan = fam.plan;
+  if (!plan || !plan.tasks.length) { $('round').innerHTML = '<p class="note" style="color:#5b5560">Nothing sent to the family yet.</p>'; $('roundCount').textContent = ''; return; }
+  const all = plan.tasks.length, okN = plan.tasks.filter(t => taskState(progFor(t.who)?.[1], plan, t.id).status === 'ok').length;
+  $('roundCount').textContent = `${plan.title} · ${okN} of ${all} checked`;
+  $('round').innerHTML = members().filter(m => plan.tasks.some(t => t.who === m.id)).map(m => {
+    const pr = progFor(m.id), acct = pr && !pr[0].startsWith('m-');
+    return `<div class="who"><h3>${esc(m.name)}${acct ? '' : ' <span class="note" style="color:#5b5560;font:700 13px Nunito">(you tick for them)</span>'}</h3>${plan.tasks.filter(t => t.who === m.id).map(t => {
+      const s = taskState(pr?.[1], plan, t.id).status, lab = { pending: 'says done', ok: '✓ checked', rejected: 'sent back' }[s] || 'not yet';
+      return `<div class="crow"><span>${esc(t.t)} <span class="note" style="color:#5b5560">· ${lab}</span></span>${s === 'ok' ? '<span></span><span></span>' : `<button class="mini yes" data-rok="${esc(m.id)}|${esc(t.id)}">Done right</button>${s === 'pending' ? `<button class="mini no" data-rno="${esc(m.id)}|${esc(t.id)}">Not quite</button>` : '<span></span>'}`}</div>`;
+    }).join('')}</div>`;
+  }).join('');
+}
+$('round').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-rok],[data-rno]'); if (!b || !db || !fam.plan) return;
+  const [mid, tid] = (b.dataset.rok || b.dataset.rno).split('|'), m = memberById(mid); if (!m) return;
+  const pr = progFor(mid), docId = pr ? pr[0] : 'm-' + mid;
+  let body = pr ? { ...pr[1], tasks: { ...pr[1].tasks } } : { member: mid, name: m.name, plan: fam.plan.id, tasks: {} };
+  if (body.plan !== fam.plan.id) body = { ...body, plan: fam.plan.id, tasks: {} };
+  const cur = body.tasks[tid] || { status: 'open', steps: [] };
+  body.tasks[tid] = b.dataset.rok ? { ...cur, status: 'ok' } : { ...cur, status: 'rejected' };
+  writeProg(docId, body);
+});
+$('planBtn').addEventListener('click', makePlan);
+$('vAdult').addEventListener('click', () => saveState({ view: 'adult' }));
+$('vKid').addEventListener('click', () => saveState({ view: 'kid' }));
+
+function startFamily() {
+  db.collection('family').onSnapshot(snap => {
+    const docs = Object.fromEntries(snap.docs.map(x => [x.id, x.data()]));
+    const h = docs.home, p = docs.plan;
+    fam.home = h && Array.isArray(h.members) ? { adults: Array.isArray(h.adults) ? h.adults.map(String) : [], members: h.members.filter(m => m && m.id).map(m => ({ id: String(m.id).slice(0, 40), name: String(m.name || '').slice(0, 30), role: m.role === 'kid' ? 'kid' : 'adult' })) } : null;
+    fam.plan = p && Array.isArray(p.tasks) ? { id: String(p.id || ''), title: String(p.title || '').slice(0, 60), why: String(p.why || ''), tasks: p.tasks.filter(t => t && t.id && typeof t.t === 'string').map(t => ({ id: String(t.id), t: t.t.slice(0, 70), who: String(t.who || ''), steps: (Array.isArray(t.steps) ? t.steps : []).map(String).slice(0, 6) })) } : null;
+    isAdult = !!fam.home?.adults.includes(myUid);
+    if (!snap.metadata.fromCache) {
+      famReady = true;
+      if (!fam.home && !bootTried) {
+        bootTried = true;
+        const mid = 'm' + Date.now().toString(36);
+        db.doc('family/home').set({ adults: [myUid], members: [{ id: mid, name: firstName || 'Me', role: 'adult' }] })
+          .then(() => writeProg(myUid, { member: mid, name: firstName, plan: '', tasks: {} })).catch(() => {});
+      }
+    }
+    render(); creditApproved();
+  }, () => {});
+  db.collection('progress').onSnapshot(snap => {
+    progs = Object.fromEntries(snap.docs.map(x => [x.id, cleanProg(x.data())]));
+    render(); creditApproved();
+  }, () => {});
+}
+
 // ---------- tabs ----------
 function setMode() {
-  const want = location.hash === '#want';
-  $('paneDid').hidden = want; $('paneWant').hidden = !want;
-  $('tabDid').setAttribute('aria-selected', String(!want)); $('tabWant').setAttribute('aria-selected', String(want));
-  try { (want ? $('want') : $('said')).focus({ preventScroll: true }); } catch {}
+  const m = kidView() ? 'did' : location.hash === '#want' ? 'want' : location.hash === '#plan' ? 'plan' : 'did';
+  $('paneDid').hidden = m !== 'did'; $('paneWant').hidden = m !== 'want'; $('panePlan').hidden = m !== 'plan';
+  $('tabDid').setAttribute('aria-selected', String(m === 'did')); $('tabWant').setAttribute('aria-selected', String(m === 'want')); $('tabPlan').setAttribute('aria-selected', String(m === 'plan'));
+  try { ({ did: $('said'), want: $('want'), plan: $('situ') })[m].focus({ preventScroll: true }); } catch {}
 }
 $('tabDid').addEventListener('click', () => { history.replaceState(null, '', '#did'); setMode(); });
 $('tabWant').addEventListener('click', () => { history.replaceState(null, '', '#want'); setMode(); });
+$('tabPlan').addEventListener('click', () => { history.replaceState(null, '', '#plan'); setMode(); });
 addEventListener('hashchange', setMode);
 
 // ---------- events ----------
@@ -917,10 +1220,11 @@ function micClick(target) {
   if (!dict) return;
   if (listening) { dict.stop().catch(() => {}); return; }
   micTarget = target; base = $(target).value.trim();
-  dict.start().catch(err => { if ((err?.code || err?.message) === 'not_granted') { dict = null; $('mic').hidden = $('mic2').hidden = true; } });
+  dict.start().catch(err => { if ((err?.code || err?.message) === 'not_granted') { dict = null; $('mic').hidden = $('mic2').hidden = $('mic3').hidden = true; } });
 }
 $('mic').addEventListener('click', () => micClick('said'));
 $('mic2').addEventListener('click', () => micClick('want'));
+$('mic3').addEventListener('click', () => micClick('situ'));
 
 if (FESTIVE) document.body.classList.add('festive');
 render();
@@ -930,16 +1234,16 @@ setMode();
   const [d, u, s, dc, dl] = await Promise.all(['db', 'user', 'sample', 'dictation', 'downloads'].map(n => window.claude?.use ? window.claude.use(n).catch(() => null) : null));
   sample = s; dict = dc; downloads = dl;
   if (dict) {
-    $('mic').hidden = $('mic2').hidden = false;
+    $('mic').hidden = $('mic2').hidden = $('mic3').hidden = false;
     document.querySelectorAll('#paneDid .help,.helpline').forEach(h => h.textContent = 'Talking is easier? Tap the mic, or the microphone on your keyboard, and just say it.');
     dict.onPartial(({ text }) => { $(micTarget).value = (base ? base + ' ' : '') + text; });
     dict.onFinal(({ text }) => { base = (base ? base + ' ' : '') + text; $(micTarget).value = base; });
-    dict.onState(({ state: st }) => { listening = st === 'listening'; const m = micTarget === 'want' ? $('mic2') : $('mic'); m.classList.toggle('on', listening); m.setAttribute('aria-label', listening ? 'Stop listening' : 'Talk instead of typing'); });
+    dict.onState(({ state: st }) => { listening = st === 'listening'; const m = $({ want: 'mic2', situ: 'mic3' }[micTarget] || 'mic'); m.classList.toggle('on', listening); m.setAttribute('aria-label', listening ? 'Stop listening' : 'Talk instead of typing'); });
   }
   if (u) { try { const me = await u.me(); firstName = String(me?.name || '').trim().split(/\s+/)[0] || ''; if (firstName) { $('hiDid').innerHTML = `${esc(firstName)}, what did you <em>just do?</em>`; renderSay(); } } catch {} }
   const uid = u ? await u.id() : null;
   if (!d || !uid) { $('log').innerHTML = '<p class="note">Your private log isn’t available in this view. Open this page signed in to Claude to save entries.</p>'; return; }
-  col = d.collection('data/users/' + uid); uidStr = String(uid);
+  col = d.collection('data/users/' + uid); uidStr = String(uid); db = d; myUid = String(uid); startFamily();
   const timer = setTimeout(() => { if (!entries.length) $('log').innerHTML = '<p class="note">Your log can’t be reached yet. It will appear when the connection comes back.</p>'; }, 10000);
   col.onSnapshot(snap => {
     const docs = snap.docs.map(x => ({ id: x.id, ...x.data() }));
@@ -948,7 +1252,9 @@ setMode();
     plans = docs.filter(x => x.kind === 'plan' && Array.isArray(x.steps)).map(p => ({ id: p.id, kind: 'plan', title: String(p.title || ''), doneAs: String(p.doneAs || p.title || ''), type: String(p.type || 'none'), steps: p.steps.filter(s => s && typeof s.t === 'string').map(s => ({ t: s.t, done: !!s.done })), at: Number(p.at) || 0, logged: !!p.logged }));
     const st = docs.find(x => x.id === 'state');
     if (st) state = { treats: Array.isArray(st.treats) ? st.treats.map(String) : [], about: String(st.about || ''), tip: st.tip && typeof st.tip === 'object' ? { day: String(st.tip.day), thing: String(st.tip.thing || ''), smaller: String(st.tip.smaller || ''), done: !!st.tip.done } : null, starterGiven: !!st.starterGiven,
-      quick: st.quick && typeof st.quick === 'object' && Array.isArray(st.quick.items) ? { day: String(st.quick.day), items: st.quick.items.map(String).slice(0, 6) } : null, party: String(st.party || ''), confirmer: { name: String(st.confirmer?.name || '').slice(0, 40), phone: String(st.confirmer?.phone || '').slice(0, 30) } };
+      quick: st.quick && typeof st.quick === 'object' && Array.isArray(st.quick.items) ? { day: String(st.quick.day), items: st.quick.items.map(String).slice(0, 6) } : null, party: String(st.party || ''), confirmer: { name: String(st.confirmer?.name || '').slice(0, 40), phone: String(st.confirmer?.phone || '').slice(0, 30) },
+      view: st.view === 'kid' ? 'kid' : 'adult', situation: String(st.situation || ''), horizon: String(st.horizon || 'this week'), cando: st.cando && typeof st.cando === 'object' ? Object.fromEntries(Object.entries(st.cando).map(([k, v]) => [String(k), String(v).slice(0, 400)])) : {},
+      draft: st.draft && Array.isArray(st.draft.tasks) ? { title: String(st.draft.title || ''), why: String(st.draft.why || ''), tasks: st.draft.tasks.filter(t => t && t.id).map(t => ({ id: String(t.id), t: String(t.t || ''), who: String(t.who || ''), steps: (Array.isArray(t.steps) ? t.steps : []).map(String) })) } : null };
     render();
     if (!snap.metadata.fromCache) {
       clearTimeout(timer);
